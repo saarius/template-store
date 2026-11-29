@@ -54,6 +54,12 @@ Beta.6 only emits Reviews-shaped shipment news. Store emails skipped it as out o
 
 For a Workers Free target, qualify a mixed queue with the supported scheduler and all installed recurring jobs active. Measure enough remaining D1 capacity to finalize the cron claim, including refused delivery and opt-out cases; passing an individual plugin query budget is not enough. This D1 finding does not apply directly to the live Node/SQLite store.
 
+## Choose one shipping-email sender · November 29
+
+Hosted Ship and signed Store emails `0.1.0` can each send a shipping confirmation for the same Commerce completion. In staging, turning **Store emails → Send shipping confirmations** Off stopped only that plugin's shipment email; its paid-order confirmation and Ship's shipment email still sent to local sinks. This is the supported switch when another app sends shipping email. On rollout, keep one sender: if hosted Ship still owns these confirmations, turn the Store emails switch Off before the first Courier handoff. Recheck this choice on the final signed pairing; don't assume a future Ship revision still sends the email.
+
+Verify both TEST recipient routes separately. Store emails uses the first EmDash Administrator; hosted Ship uses **Shipping settings → Reply-to email**. A read-only hosted check found Ship's current field did not match the verified demo inbox, and an existing TEST order showed that Ship had sent its confirmation. Do not trigger a new TEST label or manual completion that could send mail until Ship's destination is verified as `shopper-test@backroadbum.com`. Turning Store emails shipping Off does **not** change Ship's destination. No live setting was changed. See `evidence/2026-11-29-fulfillment-mail-ownership/cycle.md` in the operator workspace.
+
 ## Before enabling email on Backroad Bum
 
 - Verify the signed artifacts and the intended Commerce sender ID in the actual install. A configured plugin can be reached at `dinkus-commerce`, but the live stable Registry namespace is `r_gshdrqaldna3r7sn`; the separate beta package must not become the live sender. Once the stable contract ships, repeat the signed-pair rehearsal without a sender override.
