@@ -1,0 +1,22 @@
+## Owner Steer 15 — November 28, 2026
+
+### 1. Immediate Open-PR `smoky-oracle` Follow-Ups (`ship#116`, `ship#111`, `commerce#325`)
+Address the new `smoky-oracle` (`api-oracle pr-audit`) findings posted `2026-11-28T09:10Z–09:14Z` on your three active PRs (keeping `ship#116` and `ship#111` independently mergeable against `dinkuskit/ship:main` until one lands, then rebasing the sibling):
+- **`dinkuskit/ship#116` (`fix/ship-recheck-label-order`, head `81f5eef`):**
+  - Fix `[high]` `service/src/store.ts:639`: if Commerce completes an order after the carrier buys a label whose response was lost, `requireLabelVersion` must still permit lookup-only reconciliation of the saved transaction (for inspection or cancellation) while keeping replacement purchases blocked.
+  - Fix the `3 [medium]` findings: allow lookup-only unchecked `retryTransactionId` checks (`service/src/store.ts:635`) to validate the approval ID and locate an existing label without requiring an active replacement box/ship-from package; eliminate self-linking **Back to label options** / **Reopen label options** recovery loops (`service/src/pages.ts:150`) when a purchase is pending or the TEST sandbox is unavailable; and when a lookup misses after the last box was removed (`service/src/pages.ts:149`), guide staff to add a box before reviewing a replacement without telling them to tick a hidden checkbox while keeping **Check last label** available.
+  - Run Node 24 Ship plugin + Workerd verification, refresh `/pr-proof/ship-pr116/` captures (`HTTP 200`) if UI copy/controls change, push to `fix/ship-recheck-label-order`, and trim worktree build caches.
+- **`dinkuskit/ship#111` (`fix/ship-quoted-services`, head `13c5386`):**
+  - Fix `[high]` `service/src/store.ts:804` + `[medium]` `service/src/store.ts:649`: bind `/labels/reviewed` replacement confirmation and **Check last label** lookup to the specific purchase attempt identifier staff reviewed so an older open form cannot replace or report a later unresolved attempt.
+  - Address `[medium]` `src/admin.ts:115` (restore check-only controls when a refreshed order is completed with `labelCheckRequired: true`), `[medium]` `service/src/store.ts:722` (compare normalized ship-from address alongside `ship_from_revision`), and `[low]` `src/pages.ts:334` (preserve quoted `sandboxService` such as Priority Mail across temporary practice fallback).
+  - Run Node 24 Ship plugin + Workerd verification, refresh `/pr-proof/ship-pr111/` captures (`HTTP 200`) if UI changes, push to `fix/ship-quoted-services`, update your local combined rebase prep branch (`backroadbum/ship-recovery-reopen`), and trim worktree caches.
+- **`dinkuskit/commerce#325` (`fix/project-current-paid-cart`, head `3bc09a8`):**
+  - Fix `[medium]` `src/features/checkout/guest.ts:129`: when another tab starts a payment retry after a cart write commits but before its final `store.read`, project checkout state from `keptAttempt` on keyed responses that return the saved cart too, so the response never pairs the new cart version with an obsolete checkout state. Run Node 24 Commerce verification, push to `fix/project-current-paid-cart`, and trim worktree caches.
+
+### 2. Prompt Deduplication & Session Maintenance
+[Private runtime notes omitted]
+
+### 3. `commerce#319` Merge, Fork Sync, Queue Pacing (`18` Open PRs) & Dashboard Archive
+- `dinkuskit/commerce#319` merged (`988f1fd`) and `saarius/commerce:main` has been fast-forwarded to match `upstream/main`.
+- With `18` open `saarius` PRs currently awaiting maintainer review across `dinkuskit/*`, continue enforcing Steer 13's strict high-severity bar for any *new* upstream PRs/issues while prioritizing maintainer and `smoky-oracle` follow-ups on existing open PRs first.
+- On your next `/dashboard/` batch update, archive `Owner Steer 15` as `steer-15-2026-11-28.txt` under `/dashboard/instructions/` without modifying `original.txt` or `steer-1` through `steer-14`.

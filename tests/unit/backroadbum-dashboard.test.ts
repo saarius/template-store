@@ -17,11 +17,11 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('links the latest staging report and archives the previous dispatch', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const [current, archive] = report.split('<details class="dashboard-dispatch-archive" data-dispatch-archive>');
-    expect(current).toContain('data-shipping-zip-dispatch');
-    expect(current).toContain('href="/dashboard/history#shipping-zip"');
-    expect(current).not.toContain('data-coupon-disabled-dispatch');
-    expect(archive).toContain('data-coupon-disabled-dispatch');
-    expect(report).toContain('id="shipping-zip" data-shipping-zip-history');
+    expect(current).toContain('data-review-d1-budget-dispatch');
+    expect(current).toContain('href="/dashboard/history#review-d1-budget"');
+    expect(current).not.toContain('data-shipping-zip-dispatch');
+    expect(archive).toContain('data-shipping-zip-dispatch');
+    expect(report).toContain('id="review-d1-budget" data-review-d1-budget-history');
   });
   it.each([
     ['shipping-zip', 'commerce/issues/329', /No fix is deployed/, /Staging only/],
@@ -38,6 +38,23 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(ledger).toContain(issue);
     expect(ledger).toContain('Open ·');
     expect(ledger).toMatch(ledgerBoundary);
+  });
+  it.each([
+    ['review-d1-budget', 'reviews/issues/19', /full queue and a deployed Worker were not tested/],
+    ['review-stop-before-send', 'reviews/issues/18', /no real mail was sent/],
+    ['guest-checkout-response-budget', 'template-store/pull/291', /CI check<\/a> still needs a rerun/],
+    ['large-order-lookup', 'template-store/pull/289', /proposal is not deployed/],
+    ['catalog-buyable-link', 'dinkuskit/issues/173', /shared catalog was not changed/],
+    ['accounts-resend', 'accounts/issues/8', /live account still uses the existing Commerce sign-in/],
+  ])('keeps the %s staging finding distinct from live behavior', (slug, link, boundary) => {
+    const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
+    const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
+    const history = report.match(new RegExp(`<article[^>]+id="${slug}" data-${slug}-history>[^\\n]+`))?.[0];
+    const row = reviews.match(new RegExp(`<tr data-${slug}-ledger>[^\\n]+`))?.[0];
+    expect(history).toContain(link);
+    expect(history).toMatch(boundary);
+    expect(row).toContain(link);
+    expect(row).toContain('Open ·');
   });
   it('keeps staged feed coverage and local catalog reads separate from live exports', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
@@ -300,8 +317,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     const [overview, archive] = report.split('data-dispatch-archive');
-    expect(overview).toMatch(/data-shipping-zip-dispatch.*a four-digit U\.S\. delivery ZIP.*without another payment/);
-    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-coupon-disabled-dispatch/);
+    expect(overview).toMatch(/data-review-d1-budget-dispatch.*65 database queries.*Workers Free limit modeled locally.*ten queries/);
+    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-shipping-zip-dispatch/);
+    expect(archive).toMatch(/data-shipping-zip-dispatch.*a four-digit U\.S\. delivery ZIP.*without another payment/);
     expect(archive).toMatch(/data-coupon-disabled-dispatch.*\$20.*\$15.*template-store\/issues\/286.*No payment was made/);
     expect(archive).toMatch(/data-order-shipping-readiness-dispatch.*one printed book and two downloads.*live store is unchanged/);
     expect(archive).toMatch(/data-review-rating-recovery-dispatch.*In staging.*reported success.*reviews\/issues\/15.*recovery path after reload/);
@@ -332,7 +350,7 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(reviews).toMatch(/data-ship-unavailable-rate-ledger.*ship\/issues\/110.*no carrier calls/);
     expect(reviews).toMatch(/data-google-channel-ledger.*commerce\/issues\/311.*commerce\/pull\/319.*no feed submission/);
     expect(reviews).toMatch(/data-merchant-settings-stale-ledger.*5cf32ca.*Merged November 26.*dbf620b.*Not deployed/);
-    expect(reviews).toMatch(/data-google-channel-ledger.*39a8b71.*CI passed.*storefront still needs/);
+    expect(reviews).toMatch(/data-google-channel-ledger.*Merged November 28.*988f1fd.*newer Commerce pin/);
     expect(report).toMatch(/data-google-rss-channel-history.*the live feed is unchanged/);
     expect(report).toMatch(/data-reviews-sender-16-history.*no live mail was sent/);
     expect(readFileSync('public/dashboard/emdash-bugs.txt', 'utf8')).toContain('## 21. The sandbox exposes email access without a sender');
@@ -355,8 +373,8 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(report).toMatch(/data-cart-email-late-history.*paid for or emptied.*commerce\/issues\/323.*unchanged/);
     expect(reviews).toMatch(/data-coupon-payment-refusal-ledger.*hadn't started a session.*unsupported destination.*uncertain payment still needs its hold/);
     expect(reviews).toMatch(/data-ship-postage-settings-ledger.*ship\/pull\/117.*2d0e849.*already empty.*not deployed/);
-    expect(reviews).toMatch(/data-ship-label-retry-address-ledger.*ship\/pull\/116.*3e4d501.*without buying one.*ship-pr116\/recovery-after-390-dark\.png.*not deployed/);
-    expect(reviews).toMatch(/data-ship-quoted-services-ledger.*ship\/pull\/111.*123ddfe.*Practice is refused on non-TEST orders.*ship-pr111\/check-after-390-dark\.png.*Not deployed/);
+    expect(reviews).toMatch(/data-ship-label-retry-address-ledger.*ship\/pull\/116.*e67ae18.*without buying one.*ship-pr116\/completed-after-390-dark\.png.*not deployed/);
+    expect(reviews).toMatch(/data-ship-quoted-services-ledger.*ship\/pull\/111.*4c5ead2.*practice is refused on non-TEST orders.*ship-pr111\/attempt-after-mobile\.png.*Not deployed/);
     expect(report).toMatch(/data-merchant-session-history.*dinkuskit\/issues\/171.*off-live fix/);
     expect(reviews).toMatch(/data-merchant-session-ledger.*dinkuskit\/issues\/171.*dinkuskit\/pull\/172.*b156cb6.*Not deployed/);
     expect(reviews).toMatch(/data-cart-email-late-ledger.*commerce\/issues\/323.*automated cart mail is off here/);
@@ -367,7 +385,7 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(report).toMatch(/data-instructions-index-history.*href="\/dashboard\/instructions\/".*original address/);
     expect(report).toMatch(/data-late-payment-cart-read-history.*commerce\/issues\/324.*no second payment/);
     expect(reviews).toMatch(/data-review-rating-recovery-ledger.*reviews\/issues\/15.*No live incident/);
-    expect(reviews).toMatch(/data-late-payment-cart-read-ledger.*commerce\/issues\/324.*commerce\/pull\/325.*21daadd.*Simulated payment; not deployed/);
+    expect(reviews).toMatch(/data-late-payment-cart-read-ledger.*commerce\/issues\/324.*commerce\/pull\/325.*4ab2869.*another tab.*Simulated payment; not deployed/);
     expect(reviews).toMatch(/data-catalog-refresh-order-ledger.*dinkuskit\/issues\/170.*no shared deployment/);
   });
   it('distinguishes checkout drafts and plugin scheduler rehearsals from live rollout', () => {
@@ -1462,7 +1480,13 @@ describe('Backroad Bum dashboard route boundaries', () => {
       '/dashboard/instructions/steer-12-2026-11-24.txt',
       '/dashboard/instructions/steer-13-2026-11-25.txt',
       '/dashboard/instructions/steer-14-2026-11-27.txt',
+      '/dashboard/instructions/steer-15-2026-11-28.txt',
     ]);
+    const followupSteer = readFileSync('public' + archivePaths[15], 'utf8');
+    expect(followupSteer).toContain('Owner Steer 15 — November 28, 2026');
+    expect(followupSteer).toContain('independently mergeable');
+    expect(followupSteer).toContain('Queue Pacing');
+    expect(followupSteer).toContain('[Private runtime notes omitted]');
     const sessionSteer = readFileSync('public' + archivePaths[14], 'utf8');
     expect(sessionSteer).toContain('Owner Steer 14 — November 27, 2026');
     expect(sessionSteer).toContain('Upstream SSR `Set-Cookie` Bug');
