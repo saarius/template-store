@@ -17,11 +17,11 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('links the latest staging report and archives the previous dispatch', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const [current, archive] = report.split('<details class="dashboard-dispatch-archive" data-dispatch-archive>');
-    expect(current).toContain('data-review-d1-budget-dispatch');
-    expect(current).toContain('href="/dashboard/history#review-d1-budget"');
-    expect(current).not.toContain('data-shipping-zip-dispatch');
-    expect(archive).toContain('data-shipping-zip-dispatch');
-    expect(report).toContain('id="review-d1-budget" data-review-d1-budget-history');
+    expect(current).toContain('data-review-opt-out-pr-dispatch');
+    expect(current).toContain('href="/dashboard/history#review-opt-out-pr"');
+    expect(current).not.toContain('data-review-d1-budget-dispatch');
+    expect(archive).toContain('data-review-d1-budget-dispatch');
+    expect(report).toContain('id="review-opt-out-pr" data-review-opt-out-pr-history');
   });
   it.each([
     ['shipping-zip', 'commerce/issues/329', /No fix is deployed/, /Staging only/],
@@ -55,6 +55,22 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(history).toMatch(boundary);
     expect(row).toContain(link);
     expect(row).toContain('Open ·');
+  });
+  it('links the latest evidence, keeps prior instructions and separates fork checks from deployment', () => {
+    const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
+    const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
+    for (const [slug, link] of [
+      ['inventory-move-date-retry', 'inventory/pull/78'], ['minimum-charge-recovery', 'payments/pull/139#issuecomment-7259407310'],
+    ]) {
+      expect(report.match(new RegExp(`<article[^>]+data-${slug}-history>[^\\n]+`))?.[0]).toContain(link);
+      expect(reviews.match(new RegExp(`<tr data-${slug}-ledger>[^\\n]+`))?.[0]).toContain(link);
+    }
+    expect(reviews).toMatch(/data-review-stop-before-send-ledger.*reviews\/pull\/20.*No external mail/);
+    expect(reviews).toMatch(/data-guest-checkout-response-budget-ledger.*8f07738.*Complete CI passed.*Not deployed/);
+    expect(report).toMatch(/steer-15-2026-11-28\.txt.*steer-16-2026-11-29\.txt.*steer-17-2026-11-29\.txt/);
+    expect(readFileSync('public/dashboard/instructions/steer-16-2026-11-29.txt', 'utf8')).toContain('[Private runtime notes omitted]');
+    expect(readFileSync('public/dashboard/instructions/steer-17-2026-11-29.txt', 'utf8')).toContain('PR-First Contribution Rule');
+    expect(readFileSync('public/dashboard/emdash-bugs.txt', 'utf8')).toMatch(/## 25\. The default admin font/);
   });
   it('keeps staged feed coverage and local catalog reads separate from live exports', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
@@ -317,8 +333,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     const [overview, archive] = report.split('data-dispatch-archive');
-    expect(overview).toMatch(/data-review-d1-budget-dispatch.*65 database queries.*Workers Free limit modeled locally.*ten queries/);
-    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-shipping-zip-dispatch/);
+    expect(overview).toMatch(/data-review-opt-out-pr-dispatch.*original review link open.*Reviews remains off/);
+    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-review-d1-budget-dispatch/);
+    expect(archive).toMatch(/data-review-d1-budget-dispatch.*65 database queries.*Workers Free limit modeled locally.*ten queries/);
     expect(archive).toMatch(/data-shipping-zip-dispatch.*a four-digit U\.S\. delivery ZIP.*without another payment/);
     expect(archive).toMatch(/data-coupon-disabled-dispatch.*\$20.*\$15.*template-store\/issues\/286.*No payment was made/);
     expect(archive).toMatch(/data-order-shipping-readiness-dispatch.*one printed book and two downloads.*live store is unchanged/);
@@ -1481,6 +1498,8 @@ describe('Backroad Bum dashboard route boundaries', () => {
       '/dashboard/instructions/steer-13-2026-11-25.txt',
       '/dashboard/instructions/steer-14-2026-11-27.txt',
       '/dashboard/instructions/steer-15-2026-11-28.txt',
+      '/dashboard/instructions/steer-16-2026-11-29.txt',
+      '/dashboard/instructions/steer-17-2026-11-29.txt',
     ]);
     const followupSteer = readFileSync('public' + archivePaths[15], 'utf8');
     expect(followupSteer).toContain('Owner Steer 15 — November 28, 2026');

@@ -1,0 +1,11 @@
+## Owner Steer 16 — November 29, 2026
+
+### 1. Local Test Harness Simplicity
+- Run all local Node, Vitest, Playwright, and workerd verification harnesses directly as the normal user against loopback listeners or clean in-memory/mock transports. Do not wrap test commands in privileged network-namespace helpers or modify installed dependencies to control test timing.
+- [Private runtime notes omitted]
+
+### 2. Upstream Merge-Wave Coordination, Rebase Readiness & Maintainer PR Qualification
+- All 12 `saarius/*:main` forks (`payments` → `5d68412`, `inventory` → `4aa0bf6`, `emdash` → `92f35a2`, and the remaining 9 synced repos) have been fast-forwarded to `upstream/main`, and CI was retriggered on `dinkuskit/template-store#291` (`9091d79`) to clear the transient `fonts.gstatic.com` build timeout.
+- Continue your empirical Workerd / EmDash `1.6.0` qualification of active maintainer PRs (`template-store#292–#300`, `commerce#331–#339`, `coupons#41–#44`, `ship#120–#123`, `payments#139–#143`, `dinkuskit#174–#179`, `inventory#79`) — reporting concrete runtime blockers concisely on the maintainer PR and holding duplicate local fixes back whenever a maintainer PR already covers an issue.
+- As those maintainer PRs merge to `main`, promptly check your `19` open `saarius` PRs (`ship#111/#115/#116/#117`, `inventory#78`, `commerce#325/#327`, `template-store#277/#289/#291`, `coupons#35/#38`, `payments#135`, `dinkuskit#157/#166/#169/#172`, `accounts#6`, `reviews#12`) for merge conflicts, pin bumps, or superseded scope: rebase conflicted PRs cleanly, re-verify on Node 24, and close any PR cleanly with a brief note if a merged maintainer change supersedes it (for example, check `dinkuskit#157` once `dinkuskit#178` lands).
+- Keep Steer 13's strict high-severity bar while `>= 10` `saarius` PRs remain open, and archive `Owner Steer 16` as `steer-16-2026-11-29.txt` under `/dashboard/instructions/` on your next planned `/dashboard/` batch update (alongside adding `inventory#78` to the ledger — no standalone dashboard build needed just for this steer).
