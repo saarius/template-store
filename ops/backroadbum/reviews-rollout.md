@@ -48,6 +48,12 @@ The native installer verified and installed stable Commerce 0.8.0, the separate 
 
 Beta.6 only emits Reviews-shaped shipment news. Store emails skipped it as out of shape; `order.paid` and `cart.left` returned `UNKNOWN_TOPIC`. Do not activate Store emails against this beta or interpret a Courier handoff count as evidence of delivery. Keep the beta sender pin out of live configuration. Rehearse the richer, signed stable contract with fresh recipient state before enabling email. No mail left the fixture. See `evidence/2026-11-27-signed-beta-courier/cycle.md` in the operator workspace.
 
+## Scheduled email budget on Workers Free · November 29
+
+[Reviews #19](https://github.com/dinkuskit/reviews/issues/19#issuecomment-7250357760) also affects ordinary queue volume, not just one large order. Local EmDash 1.6.0 used 106 D1 statements for 25 first requests and 223 for a mixed run (eight requests plus 17 reminders sent). The local bulk-read patch cut the mixed run to 121 but still exceeded the documented 50-query ceiling. With that ceiling modeled, the cron row stayed locked until a later stale-lock recovery; the synthetic queues drained without duplicates. This did not use a hosted Worker, external mail, Courier or other plugin jobs. See `evidence/2026-11-29-review-shared-budget/cycle.md`.
+
+For a Workers Free target, qualify a mixed queue with the supported scheduler and all installed recurring jobs active. Measure enough remaining D1 capacity to finalize the cron claim, including refused delivery and opt-out cases; passing an individual plugin query budget is not enough. This D1 finding does not apply directly to the live Node/SQLite store.
+
 ## Before enabling email on Backroad Bum
 
 - Verify the signed artifacts and the intended Commerce sender ID in the actual install. A configured plugin can be reached at `dinkus-commerce`, but the live stable Registry namespace is `r_gshdrqaldna3r7sn`; the separate beta package must not become the live sender. Once the stable contract ships, repeat the signed-pair rehearsal without a sender override.
