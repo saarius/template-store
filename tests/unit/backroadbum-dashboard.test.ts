@@ -17,10 +17,10 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('links the latest staging report and archives the previous dispatch', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const [current, archive] = report.split('<details class="dashboard-dispatch-archive" data-dispatch-archive>');
-    expect(current).toContain('data-review-opt-out-pr-dispatch');
-    expect(current).toContain('href="/dashboard/history#review-opt-out-pr"');
-    expect(current).not.toContain('data-review-d1-budget-dispatch');
-    expect(archive).toContain('data-review-d1-budget-dispatch');
+    expect(current).toContain('data-ship-cancellation-rebase-dispatch');
+    expect(current).toContain('href="/dashboard/history#ship-cancellation-rebase"');
+    expect(current).not.toContain('data-review-opt-out-pr-dispatch');
+    expect(archive).toContain('data-review-opt-out-pr-dispatch');
     expect(report).toContain('id="review-opt-out-pr" data-review-opt-out-pr-history');
   });
   it.each([
@@ -28,7 +28,7 @@ describe('Backroad Bum dashboard route boundaries', () => {
     ['zero-total-confirmation', 'template-store/issues/287', /without showing the revised basket/, /No payment session/],
     ['unknown-label-cancellation', 'ship/issues/119', /no live carrier behavior is inferred/, /No live labels/],
     ['late-review-invitation', 'reviews/issues/17', /automatic review mail remains off/, /No external mail/],
-  ])('links the open %s report without claiming a live incident or fix', (slug, issue, historyBoundary, ledgerBoundary) => {
+  ])('links the %s report without claiming a live incident', (slug, issue, historyBoundary, ledgerBoundary) => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     const history = report.match(new RegExp(`<article[^>]+data-${slug}-history>[\\s\\S]*?</article>`))?.[0];
@@ -36,7 +36,7 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(history).toContain(issue);
     expect(history).toMatch(historyBoundary);
     expect(ledger).toContain(issue);
-    expect(ledger).toContain('Open ·');
+    expect(ledger).toContain(slug === 'unknown-label-cancellation' ? 'Closed by merged' : 'Open ·');
     expect(ledger).toMatch(ledgerBoundary);
   });
   it.each([
@@ -66,11 +66,17 @@ describe('Backroad Bum dashboard route boundaries', () => {
       expect(reviews.match(new RegExp(`<tr data-${slug}-ledger>[^\\n]+`))?.[0]).toContain(link);
     }
     expect(reviews).toMatch(/data-review-stop-before-send-ledger.*reviews\/pull\/20.*No external mail/);
-    expect(reviews).toMatch(/data-guest-checkout-response-budget-ledger.*8f07738.*Complete CI passed.*Not deployed/);
-    expect(report).toMatch(/steer-15-2026-11-28\.txt.*steer-16-2026-11-29\.txt.*steer-17-2026-11-29\.txt/);
+    expect(reviews).toMatch(/data-guest-checkout-response-budget-ledger.*5669a84.*46931497865.*Complete CI passed.*Not deployed/);
+    expect(reviews).toMatch(/data-saved-variant-link-ledger.*template-store\/pull\/301.*CI passed.*Not deployed/);
+    expect(reviews).toMatch(/data-email-action-contrast-ledger.*email\/pull\/8.*fork CI needs approval.*No mail sent/);
+    expect(reviews).toMatch(/data-staff-store-connections-ledger.*7b47dba.*Fork only.*verification is unfinished/);
+    expect(report).toMatch(/steer-15-2026-11-28\.txt.*steer-16-2026-11-29\.txt.*steer-17-2026-11-29\.txt.*steer-18-2026-12-02\.txt/);
     expect(readFileSync('public/dashboard/instructions/steer-16-2026-11-29.txt', 'utf8')).toContain('[Private runtime notes omitted]');
     expect(readFileSync('public/dashboard/instructions/steer-17-2026-11-29.txt', 'utf8')).toContain('PR-First Contribution Rule');
-    expect(readFileSync('public/dashboard/emdash-bugs.txt', 'utf8')).toMatch(/## 25\. The default admin font/);
+    expect(readFileSync('public/dashboard/instructions/steer-18-2026-12-02.txt', 'utf8')).toContain('[Private runtime notes omitted]');
+    const bugs = readFileSync('public/dashboard/emdash-bugs.txt', 'utf8');
+    expect(bugs).toMatch(/## 25\. The default admin font/);
+    expect(bugs).toMatch(/## 26\. The playground toolbar covers the mobile welcome dialog actions/);
   });
   it('keeps staged feed coverage and local catalog reads separate from live exports', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
@@ -333,8 +339,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     const [overview, archive] = report.split('data-dispatch-archive');
-    expect(overview).toMatch(/data-review-opt-out-pr-dispatch.*original review link open.*Reviews remains off/);
-    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-review-d1-budget-dispatch/);
+    expect(overview).toMatch(/data-ship-cancellation-rebase-dispatch.*original label without another purchase/);
+    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-review-opt-out-pr-dispatch/);
+    expect(archive).toMatch(/data-review-opt-out-pr-dispatch.*original review link open.*Reviews remains off/);
     expect(archive).toMatch(/data-review-d1-budget-dispatch.*65 database queries.*Workers Free limit modeled locally.*ten queries/);
     expect(archive).toMatch(/data-shipping-zip-dispatch.*a four-digit U\.S\. delivery ZIP.*without another payment/);
     expect(archive).toMatch(/data-coupon-disabled-dispatch.*\$20.*\$15.*template-store\/issues\/286.*No payment was made/);
@@ -390,10 +397,10 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(report).toMatch(/data-cart-email-late-history.*paid for or emptied.*commerce\/issues\/323.*unchanged/);
     expect(reviews).toMatch(/data-coupon-payment-refusal-ledger.*hadn't started a session.*unsupported destination.*uncertain payment still needs its hold/);
     expect(reviews).toMatch(/data-ship-postage-settings-ledger.*ship\/pull\/117.*2d0e849.*already empty.*not deployed/);
-    expect(reviews).toMatch(/data-ship-label-retry-address-ledger.*ship\/pull\/116.*e67ae18.*without buying one.*ship-pr116\/completed-after-390-dark\.png.*not deployed/);
-    expect(reviews).toMatch(/data-ship-quoted-services-ledger.*ship\/pull\/111.*4c5ead2.*practice is refused on non-TEST orders.*ship-pr111\/attempt-after-mobile\.png.*Not deployed/);
+    expect(reviews).toMatch(/data-ship-label-retry-address-ledger.*ship\/pull\/116.*2030a3e.*without buying one.*ship-pr116\/main-120-after-390-dark\.png.*not deployed/);
+    expect(reviews).toMatch(/data-ship-quoted-services-ledger.*ship\/pull\/111.*4c5ead2.*PR closed.*ship\/pull\/124.*ship-pr111\/attempt-after-mobile\.png.*Not deployed/);
     expect(report).toMatch(/data-merchant-session-history.*dinkuskit\/issues\/171.*off-live fix/);
-    expect(reviews).toMatch(/data-merchant-session-ledger.*dinkuskit\/issues\/171.*dinkuskit\/pull\/172.*b156cb6.*Not deployed/);
+    expect(reviews).toMatch(/data-merchant-session-ledger.*dinkuskit\/issues\/171.*dinkuskit\/pull\/172.*dbb8fcd.*Not deployed/);
     expect(reviews).toMatch(/data-cart-email-late-ledger.*commerce\/issues\/323.*automated cart mail is off here/);
   });
   it('links current reports without claiming a live incident or fix', () => {
@@ -420,7 +427,7 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     expect(report).toMatch(/data-order-shipping-readiness-history.*local change.*merchant display, not the.*separate Ship handoff/);
-    expect(reviews).toMatch(/data-paid-ship-lines-ledger.*commerce\/issues\/326.*commerce\/pull\/327.*9bf0479.*Previously sent versions are not resent/);
+    expect(reviews).toMatch(/data-paid-ship-lines-ledger.*commerce\/issues\/326.*commerce\/pull\/327.*9bf0479.*PR closed.*commerce\/pull\/340.*#326 is still open/);
     expect(reviews).toMatch(/data-coupon-dollar-amount-ledger.*coupons\/issues\/37.*coupons\/pull\/38.*1afef56.*keeps the input for correction.*Not deployed/);
     expect(reviews).toMatch(/data-inventory-pack-release-ledger.*inventory\/pull\/74.*58aeee5.*No hosted Inventory or migration/);
     expect(reviews).toMatch(/data-review-test-orders-ledger.*reviews\/issues\/16.*not installed here/);
@@ -1500,6 +1507,7 @@ describe('Backroad Bum dashboard route boundaries', () => {
       '/dashboard/instructions/steer-15-2026-11-28.txt',
       '/dashboard/instructions/steer-16-2026-11-29.txt',
       '/dashboard/instructions/steer-17-2026-11-29.txt',
+      '/dashboard/instructions/steer-18-2026-12-02.txt',
     ]);
     const followupSteer = readFileSync('public' + archivePaths[15], 'utf8');
     expect(followupSteer).toContain('Owner Steer 15 — November 28, 2026');

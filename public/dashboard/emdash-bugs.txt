@@ -161,4 +161,10 @@ Updated November 27, 2026. No EmDash upstream issue, PR or comment has been open
 - EmDash 1.6.0, Astro 7.1.3 and Node 24.22.0, November 29. Run the standard Node verification build for Template Store #291 at 9091d79. In two Actions runs, Astro stopped at CannotFetchFontFile while downloading Noto Sans from Google. Typecheck, unit and workflow checks passed; the crawl never started. The browser and Registry jobs passed independently. The live store was unaffected.
 - EmDash registers Noto Sans with the Astro Font API, which fetches the assets at build time. Use the documented fonts: false option for a verification preview that does not test typography. Template Store #291 scopes it to the Node CI crawl; the 23-URL crawl passed locally and the full CI run passed. Registry still emitted 16 font files in the local check. See https://github.com/dinkuskit/template-store/pull/291. No CMS patch or EmDash contact.
 
+## 26. The playground toolbar covers the mobile welcome dialog actions
+- Version: public DinkusKit playground on EmDash 1.6.0 (bbe73edfc). This is not Backroad Bum’s Admin.
+- Reproduce: start a fresh playground and open a new Product before dismissing the welcome dialog. At 390×900 the toolbar covers Get Started in Light and Dark. At 1440×900 the button remains clickable.
+- Cause: the fixed, high-layer toolbar widens below 640px. The dialog sets aria-hidden on the background toolbar; that does not hide the overlay or stop it from receiving pointer input.
+- Workaround: focus Get Started and press Enter, or use a desktop-width window. A local CSS candidate hides the toolbar while the dialog is open; testing the emitted rule restored the pointer action in Chromium. No package build, live change or contact with upstream EmDash. Human review should repeat on a physical phone and check other native dialogs.
+
 Owner Steer1 prioritizes the hosted DinkusKit customer flow. This ledger does not justify further local service replicas, publication to EmDash or a speculative framework backlog.
