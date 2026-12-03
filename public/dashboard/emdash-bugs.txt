@@ -1,6 +1,6 @@
 # EmDash Bugs & Friction — For Human Review
 
-Updated November 27, 2026. No EmDash upstream issue, PR or comment has been opened. These observations are not all confirmed CMS defects; unknown causes and versions are marked. The live store uses Node 24.22.2, EmDash 1.4.0 and @emdash-cms/sandbox-workerd 0.9.6; isolated checks use the versions named in each entry.
+Updated December 3, 2026. No EmDash upstream issue, PR or comment has been opened. These observations are not all confirmed CMS defects; unknown causes and versions are marked. The live store uses Node 24.22.2, EmDash 1.4.0 and @emdash-cms/sandbox-workerd 0.9.6; isolated checks use the versions named in each entry.
 
 ## 1. Standalone Node image transforms need an explicit Sharp dependency
 - Observed: November9 initial built store returned HTTP500 for transformed images; declaring Sharp at the application root restored HTTP200. Current resolved Sharp is0.34.5; the exact original pre-fix dependency resolution was not retained.
@@ -166,5 +166,11 @@ Updated November 27, 2026. No EmDash upstream issue, PR or comment has been open
 - Reproduce: start a fresh playground and open a new Product before dismissing the welcome dialog. At 390×900 the toolbar covers Get Started in Light and Dark. At 1440×900 the button remains clickable.
 - Cause: the fixed, high-layer toolbar widens below 640px. The dialog sets aria-hidden on the background toolbar; that does not hide the overlay or stop it from receiving pointer input.
 - Workaround: focus Get Started and press Enter, or use a desktop-width window. A local CSS candidate hides the toolbar while the dialog is open; testing the emitted rule restored the pointer action in Chromium. No package build, live change or contact with upstream EmDash. Human review should repeat on a physical phone and check other native dialogs.
+
+## 27. Block Kit toggle descriptions do not reach merchants
+- Versions: EmDash Blocks and Admin 1.6.0, Reviews 0.1.0 backend byte-matched to the signed release, Playwright 1.61.1 Chromium. Observed in a local Classic BlockRenderer fixture, not the serving Admin.
+- Reproduce: open Reviews settings. The response includes help under Ask buyers for a review by email: after re-enabling, orders more than 30 days past due are not asked. The help was not visible at 390px or 1440px in Light or Dark; the switch had no aria-describedby. The label, keyboard operation and saving still worked.
+- Cause: the toggle element declares a description but its renderer passes only label, state and callback to the switch. The corresponding EmDash 1.7.0 source was unchanged; that version was not browser-tested.
+- Workaround: see the 30-day rule at https://github.com/dinkuskit/reviews before re-enabling requests. Plugin authors can use a separate visible context block for essential help. No plugin patch, host patch, live settings change or EmDash contact.
 
 Owner Steer1 prioritizes the hosted DinkusKit customer flow. This ledger does not justify further local service replicas, publication to EmDash or a speculative framework backlog.
