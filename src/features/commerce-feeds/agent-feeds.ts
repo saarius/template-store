@@ -41,6 +41,7 @@ export interface StorefrontAgentFeedOptions {
   readonly description?: string;
   readonly pluginId?: string;
   readonly checkoutBreakdownSelector?: string;
+  readonly testStoreUrl?: string;
   readonly products: readonly AgentProductFeedFacts[];
   readonly policies?: readonly StorefrontPolicySummary[];
   readonly shipping?: StorefrontShippingQuoteInput | null;
@@ -239,16 +240,23 @@ export function buildAgentCatalogFeed(options: StorefrontAgentFeedOptions): Agen
   };
 }
 
+function testStoreNotice(testStoreUrl: string): string {
+  return `> DEMO / TEST STORE. No real charges or physical shipments. Use Stripe test card \`4242 4242 4242 4242\`; never use a real card or provision one. See [test checkout instructions](${testStoreUrl}).`;
+}
+
 export function buildStorefrontLlmsTxt(options: StorefrontAgentFeedOptions): string {
   const feed = buildAgentCatalogFeed(options);
   const lines: string[] = [
     `# ${feed.storeName}`,
     "",
     `> ${feed.description ?? `${feed.storeName} storefront powered by DinkusKit Commerce on EmDash CMS.`}`,
+    ...(options.testStoreUrl ? ["", testStoreNotice(options.testStoreUrl)] : []),
     "",
     "## Storefront & Agent Discovery",
     `- [Full Catalog & Policy Corpus (llms-full.txt)](${feed.siteOrigin}/llms-full.txt): Complete product specs, AI projections, store policies, and checkout contract.`,
-    `- [Shopping Agent & Virtual Card Guide (agents.md)](${feed.siteOrigin}/agents.md): Machine-readable guest checkout API and single-use virtual card sizing instructions.`,
+    options.testStoreUrl
+      ? `- [Test Checkout Guide (agents.md)](${feed.siteOrigin}/agents.md): Machine-readable Stripe test-mode guest checkout instructions.`
+      : `- [Shopping Agent & Virtual Card Guide (agents.md)](${feed.siteOrigin}/agents.md): Machine-readable guest checkout API and single-use virtual card sizing instructions.`,
     `- [Product Catalog (JSON)](${feed.siteOrigin}/feeds/agent-catalog.json): Every listed product with price, availability, options and identifiers.`,
     `- [Storefront Home](${feed.siteOrigin}/): Public HTML storefront.`,
     `- [Google Merchant Feed](${feed.siteOrigin}/feeds/google-merchant.xml): RSS 2.0 XML product feed.`,
@@ -289,7 +297,7 @@ export function buildStorefrontLlmsTxt(options: StorefrontAgentFeedOptions): str
 
   lines.push(
     "",
-    "## Checkout & Virtual Card Sizing",
+    options.testStoreUrl ? "## Test Checkout Totals" : "## Checkout & Virtual Card Sizing",
     `- Currency: \`${feed.virtualCardSizing.currency}\` (integer minor units / cents)`,
     `- Tax: \`${feed.virtualCardSizing.taxMinor}\` minor units (\`taxPolicy: ${feed.virtualCardSizing.taxPolicy}\`)`,
     `- Shipping: ${shippingSummaryLine(feed.virtualCardSizing.shipping)}`,
@@ -387,23 +395,32 @@ export function buildStorefrontAgentsMd(options: StorefrontAgentFeedOptions): st
         "- `data-checkout-shipping-minor=\"<estimated-shipping-cents>\"`",
         "- `data-checkout-tax-minor=\"0\"`",
         "- `data-checkout-total-minor=\"<estimated-total-cents>\"`",
-        "- **Important**: Treat these DOM attributes strictly as pre-start browser estimates (for example, a physical 5000-cent basket with a 500-cent flat rate publishes `data-checkout-total-minor=\"5500\"` in the DOM estimate even when a 5000-cent free-shipping threshold applies at start). Provision single-use virtual cards exclusively from Commerce's authoritative frozen `data.checkout.pricing.finalTotal.minor` returned by `POST .../checkout/guest/start`.",
+        "- **Important**: Treat these DOM attributes strictly as pre-start browser estimates (for example, a physical 5000-cent basket with a 500-cent flat rate publishes `data-checkout-total-minor=\"5500\"` in the DOM estimate even when a 5000-cent free-shipping threshold applies at start). " + (options.testStoreUrl
+          ? "Read the expected TEST total from Commerce's authoritative frozen `data.checkout.pricing.finalTotal.minor` returned by `POST .../checkout/guest/start`."
+          : "Provision single-use virtual cards exclusively from Commerce's authoritative frozen `data.checkout.pricing.finalTotal.minor` returned by `POST .../checkout/guest/start`."),
       ]
     : [];
   return [
-    `# Shopping Agent & Virtual Card Contract — ${feed.storeName}`,
+    options.testStoreUrl
+      ? `# Catalog & Test Checkout Guide — ${feed.storeName}`
+      : `# Shopping Agent & Virtual Card Contract — ${feed.storeName}`,
     "",
-    `> Canonical machine-readable operating guide for autonomous shopping agents, price comparison crawlers, and single-use virtual card issuers interacting with ${feed.storeName} (${feed.siteOrigin}).`,
+    options.testStoreUrl
+      ? testStoreNotice(options.testStoreUrl)
+      : `> Canonical machine-readable operating guide for autonomous shopping agents, price comparison crawlers, and single-use virtual card issuers interacting with ${feed.storeName} (${feed.siteOrigin}).`,
     "",
     "## 1. Discovery & Structured Feeds",
     `- **Concise LLM Index**: \`GET ${feed.siteOrigin}/llms.txt\``,
     `- **Full Catalog & Policy Corpus**: \`GET ${feed.siteOrigin}/llms-full.txt\``,
+    `- **Product Catalog JSON**: \`GET ${feed.siteOrigin}/feeds/agent-catalog.json\``,
     `- **Cart Item Snapshot JSON API**: \`GET ${feed.siteOrigin}/api/guest-cart/snapshot?ids=<id1,id2>\` (returns live price, sellability, and fulfillment for up to 24 catalog item IDs)`,
     `- **Google Merchant XML Feed**: \`GET ${feed.siteOrigin}/feeds/google-merchant.xml\``,
     `- **Meta Catalog CSV Feed**: \`GET ${feed.siteOrigin}/feeds/meta-catalog.csv\``,
     "",
-    "## 2. Deterministic Virtual Card Sizing (`USD` Minor Units)",
-    "Agents provisioning single-use virtual payment cards (Stripe Issuing, Privacy, Lithic, Ramp, or consumer agent wallets) must set the final card limit exclusively from Commerce's authoritative frozen `data.checkout.pricing.finalTotal.minor` returned by `POST .../checkout/guest/start` (and can pre-estimate totals in USD minor units before starting checkout using the rules below):",
+    options.testStoreUrl ? "## 2. Test Checkout Totals (`USD` Minor Units)" : "## 2. Deterministic Virtual Card Sizing (`USD` Minor Units)",
+    options.testStoreUrl
+      ? "Read the expected TEST total from Commerce's authoritative frozen `data.checkout.pricing.finalTotal.minor` returned by `POST .../checkout/guest/start`. This total is not a charge."
+      : "Agents provisioning single-use virtual payment cards (Stripe Issuing, Privacy, Lithic, Ramp, or consumer agent wallets) must set the final card limit exclusively from Commerce's authoritative frozen `data.checkout.pricing.finalTotal.minor` returned by `POST .../checkout/guest/start` (and can pre-estimate totals in USD minor units before starting checkout using the rules below):",
     `- **Currency**: \`${feed.virtualCardSizing.currency}\``,
     `- **Tax**: Always \`${feed.virtualCardSizing.taxMinor}\` minor units (\`tax: { currency: "USD", minor: "0" }\`). Tax is not added at payment session creation.`,
     `- **Shipping**: ${shippingSummaryLine(feed.virtualCardSizing.shipping)}`,
@@ -425,7 +442,9 @@ export function buildStorefrontAgentsMd(options: StorefrontAgentFeedOptions): st
     "     - `shipping: { mode: \"free\" | \"flat\", charge: { currency: \"USD\", minor: \"...\" } }`",
     "     - `tax: { currency: \"USD\", minor: \"0\" }`",
     "     - `finalTotal: { currency: \"USD\", minor: \"...\" }`",
-    "   - Size the virtual card to `data.checkout.pricing.finalTotal.minor` (in USD cents) and navigate to `data.checkout.redirectUrl` (when `data.checkout.state === \"pending\"` and `data.checkout.redirectUrl` is non-null; zero-total checkouts complete immediately with `data.checkout.state === \"paid\"`).",
+    options.testStoreUrl
+      ? "   - When `data.checkout.state === \"pending\"` and `data.checkout.redirectUrl` is non-null, use the Stripe test card at that hosted checkout. A zero-total TEST order may already return `data.checkout.state === \"paid\"`."
+      : "   - Size the virtual card to `data.checkout.pricing.finalTotal.minor` (in USD cents) and navigate to `data.checkout.redirectUrl` (when `data.checkout.state === \"pending\"` and `data.checkout.redirectUrl` is non-null; zero-total checkouts complete immediately with `data.checkout.state === \"paid\"`).",
     `3. **Poll Status / Receipt**: \`POST ${pluginBase}/checkout/guest/status\` (wrapped \`data.checkout\`) or storefront wrapper \`POST ${feed.siteOrigin}/api/checkout/status\` (top-level \`checkout\`; normalized below as \`payload = body.success === true ? body.data : body\`) with header \`x-commerce-guest-capability: <token>\` and JSON body \`{}\` (or \`{ "attemptId": "<payload.checkout.attemptId>" }\`). Bound pending-status checks (at most 5 checks per attempt):`,
     "   - When `payload.checkout.state === \"paid\"`, read `payload.checkout.order` (`orderId`, `receiptId`, `lines`, `total`, `pricing`).",
     "   - When `payload.checkout.state === \"recoverable-failure\"`, do not treat the attempt as released or issue a fresh `checkout/guest/start`; preserve the active `attemptId`, stop tight polling, and if `payload.checkout.redirectUrl` is a valid Stripe Checkout URL (`https://checkout.stripe.com/...`), resume hosted payment at that `redirectUrl` for the same attempt.",
@@ -472,6 +491,7 @@ export async function buildInstalledStorefrontAgentFeedOptions(
     siteOrigin: origin,
     pluginId,
     checkoutBreakdownSelector: "[data-checkout-breakdown]",
+    testStoreUrl: canonicalUrl("/test-store", context.site, context.request.url),
     products: enrichedProducts,
     policies: policyLinks,
     shipping,

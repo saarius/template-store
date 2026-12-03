@@ -308,6 +308,8 @@ describe("installed Commerce feed facts", () => {
     expect(agentsMd).toContain("data-checkout-tax-minor=\"0\"");
     expect(agentsMd).toContain("tax: { currency: \"USD\", minor: \"0\" }");
     expect(agentsMd).toContain("/api/guest-cart/snapshot?ids=<id1,id2>");
+    expect(agentsMd).toContain("https://shop.example.test/feeds/agent-catalog.json");
+    expect(agentsMd).not.toContain("DEMO / TEST STORE");
     expect(agentsMd).not.toContain("/catalog/public");
     expect(agentsMd).toContain("/_emdash/api/plugins/r_gshdrqaldna3r7sn/checkout/guest/prepare");
     expect(agentsMd).toContain("data.capability.capability");
@@ -316,6 +318,26 @@ describe("installed Commerce feed facts", () => {
     expect(agentsMd).toContain("recoverable-failure");
     expect(agentsMd).toContain("Pre-Start Checkout DOM Estimate Attributes");
     expect(agentsMd).toContain("exclusively from Commerce's authoritative frozen `data.checkout.pricing.finalTotal.minor`");
+  });
+
+  it("keeps the demo's plain-text checkout guides test-only without changing JSON feed data", () => {
+    const options = {
+      storeName: "Backroad Bum",
+      siteOrigin: "https://shop.example.test",
+      products: [],
+      checkoutBreakdownSelector: "[data-checkout-breakdown]",
+    };
+    const demo = { ...options, testStoreUrl: "https://shop.example.test/test-store" };
+
+    for (const build of [buildStorefrontAgentsMd, buildStorefrontLlmsTxt, buildStorefrontLlmsFullTxt]) {
+      const document = build(demo);
+      expect(document.split("## ")[0]).toContain("DEMO / TEST STORE");
+      expect(document).toContain("4242 4242 4242 4242");
+      expect(document).toContain("https://shop.example.test/test-store");
+      expect(document).not.toMatch(/virtual card|Stripe Issuing/i);
+    }
+    expect(buildStorefrontAgentsMd(demo)).toContain("data.checkout.pricing.finalTotal.minor");
+    expect(buildAgentCatalogFeed(demo)).toEqual(buildAgentCatalogFeed(options));
   });
 
   it("links agents to the store's EmDash policy pages and reads no Commerce policy records", async () => {
@@ -332,6 +354,7 @@ describe("installed Commerce feed facts", () => {
     });
     expect(dispatch.mock.calls.map((call) => call[2])).not.toContain("policies/public");
     expect(installedOptions.shipping).toBeNull();
+    expect(installedOptions.testStoreUrl).toBe("https://shop.example.test/test-store");
     expect(installedOptions.policies).toEqual([
       { slug: "shipping", title: "Shipping policy", url: "https://shop.example.test/shipping" },
       { slug: "returns", title: "Returns policy", url: "https://shop.example.test/returns" },
