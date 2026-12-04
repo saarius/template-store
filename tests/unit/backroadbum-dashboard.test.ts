@@ -17,8 +17,10 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('links the latest staging report and archives the previous dispatch', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const [current, archive] = report.split('<details class="dashboard-dispatch-archive" data-dispatch-archive>');
-    expect(current).toContain('data-inventory-preview-expiry-dispatch');
-    expect(current).toContain('href="/dashboard/history#inventory-preview-expiry"');
+    expect(current).toContain('data-ship-print-recovery-dispatch');
+    expect(current).toContain('href="/dashboard/history#ship-print-recovery"');
+    expect(current).not.toContain('data-inventory-preview-expiry-dispatch');
+    expect(archive).toContain('data-inventory-preview-expiry-dispatch');
     expect(current).not.toContain('data-catalog-settings-retry-dispatch');
     expect(archive).toContain('data-catalog-settings-retry-dispatch');
     expect(current).not.toContain('data-mixed-order-packing-walk-dispatch');
@@ -177,6 +179,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('records recent local journeys without implying a signed upgrade or a live write', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const cases = [
+      ['ship-print-recovery', /same label.*without creating another shipment.*not the hosted deployment/],
+      ['accounts-expiry-recovery', /restored the saved address and phone.*old session could not overwrite.*without sending external email/],
+      ['inventory-native-registration', /corrected the name by keyboard.*registered once.*not linked to the invalid field.*No live Inventory records changed/],
       ['inventory-preview-expiry', /original receipt.*never reached the service.*fresh preview and explicit confirmation.*No production stock moved/],
       ['reviews-merged-recovery', /pull\/21.*pull\/22.*pull\/23.*deferred an older reminder.*No external email/],
       ['reviews-native-pagination', /keyboard focus on Newest reviews.*same 20 pending reviews.*not deployed/],
@@ -194,6 +199,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
     }
     const bugs = readFileSync('public/dashboard/emdash-bugs.txt', 'utf8');
     expect(bugs).toMatch(/## 28\. Plugin-page error toast overlays the Admin toolbar[\s\S]*The serving Admin was not tested[\s\S]*390px and 1440px in Light and Dark/);
+    expect(bugs.split('## 29.')[1]).toMatch(/stock EmDash Admin 1\.2\.0 Classic.*The serving Admin was not tested[\s\S]*no alert\/status role or live region[\s\S]*No screen reader was tested/);
+    const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
+    expect(reviews).toMatch(/data-ship-pdf-recovery-ledger.*#ship-print-recovery.*No hosted rollout verified/);
   });
   it.each([
     ['review-rating-recovery', 15, 21, /without publishing the hidden review/],
@@ -479,8 +487,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     const [overview, archive] = report.split('data-dispatch-archive');
-    expect(overview).toMatch(/data-inventory-preview-expiry-dispatch.*No production stock moved/);
-    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-catalog-settings-retry-dispatch/);
+    expect(overview).toMatch(/data-ship-print-recovery-dispatch.*No postage was bought/);
+    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-inventory-preview-expiry-dispatch/);
+    expect(archive).toMatch(/data-inventory-preview-expiry-dispatch.*No production stock moved/);
     expect(archive).toMatch(/data-catalog-settings-retry-dispatch.*No live settings changed/);
     expect(archive).toMatch(/data-mixed-order-packing-walk-dispatch.*not deployed here/);
     expect(archive).toMatch(/data-track-order-refusal-pr-dispatch.*not deployed here/);

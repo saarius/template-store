@@ -186,4 +186,9 @@ Updated December 3, 2026. No EmDash upstream issue, PR or comment has been opene
 - Reproduce: submit a Catalog settings change when storage refuses the write. The translucent error toast appears over the top-right toolbar, whose controls show through the message. Observed at 390px and 1440px in Light and Dark. The form’s inline reason remained readable, and an ordinary retry succeeded; keyboard or pointer obstruction was not measured.
 - Placement: the plugin-page renderer fixes the toast to the upper-right with a translucent error background. The locally reviewed EmDash source still uses those styles; that build was not browser-tested. Use the inline message to recover. No host patch or EmDash contact.
 
+## 29. Block Kit warning after submit has no announcement or field link
+- Versions: stock EmDash Admin 1.2.0 Classic in a disposable local Inventory proof store. The serving Admin was not tested.
+- Reproduce: register a valid SKU with a name containing only spaces. The visible warning has no alert/status role or live region; the display-name input is not marked invalid or linked to the reason. The submit button keeps focus, and Shift+Tab returns to the field. Observed at 390px and 1440px in Light and Dark. No screen reader was tested.
+- The merchant can still correct the field and retry; the invalid request makes no Inventory write. This is separate from the toolbar toast overlap. No host change or EmDash contact.
+
 Owner Steer1 prioritizes the hosted DinkusKit customer flow. This ledger does not justify further local service replicas, publication to EmDash or a speculative framework backlog.
