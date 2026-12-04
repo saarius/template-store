@@ -17,8 +17,10 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('links the latest staging report and archives the previous dispatch', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const [current, archive] = report.split('<details class="dashboard-dispatch-archive" data-dispatch-archive>');
-    expect(current).toContain('data-ship-print-recovery-dispatch');
-    expect(current).toContain('href="/dashboard/history#ship-print-recovery"');
+    expect(current).toContain('data-inventory-legacy-registration-dispatch');
+    expect(current).toContain('href="/dashboard/history#inventory-legacy-registration"');
+    expect(current).not.toContain('data-ship-print-recovery-dispatch');
+    expect(archive).toContain('data-ship-print-recovery-dispatch');
     expect(current).not.toContain('data-inventory-preview-expiry-dispatch');
     expect(archive).toContain('data-inventory-preview-expiry-dispatch');
     expect(current).not.toContain('data-catalog-settings-retry-dispatch');
@@ -42,13 +44,12 @@ describe('Backroad Bum dashboard route boundaries', () => {
       ['ship-box-form-retry', 'ship/pull/126', '5a9c53f', 'CI passed'],
       ['orders-us-zip-correction', 'commerce/pull/350', 'e14fbad', 'CI passed'],
       ['storefront-category-membership', 'template-store/pull/304', 'c7f6539', 'CI passed'],
-      ['email-admin-site-address', 'email/pull/12', '1cd644a', 'fork CI needs approval'],
       ['inventory-cli-uncounted-stock', 'inventory/pull/85', '67cfb9e', 'CI passed'],
     ]) {
       const row = reviews.match(new RegExp(`<tr data-${slug}-ledger>[^\\n]+`))?.[0];
       expect(row).toContain(pr);
       expect(row).toContain(head);
-      expect(row).toContain(slug === 'email-admin-site-address' ? 'Open ·' : 'Merged December 3');
+      expect(row).toContain('Merged December 3');
       expect(row).toContain(status);
       expect(row).toMatch(/not deployed|staging only|no mail sent|not installed/i);
     }
@@ -135,7 +136,7 @@ describe('Backroad Bum dashboard route boundaries', () => {
     }
     expect(report).toMatch(/data-order-lookup-tax-line-history.*\$30\.04.*\$2\.54.*newer Commerce build.*no payment or live change/);
     expect(reviews).toMatch(/data-pending-payment-pages-ledger.*payments\/pull\/140.*Commerce main still reads the first page only.*issue remains open/);
-    expect(reviews).toMatch(/data-email-action-contrast-ledger.*email\/pull\/8.*fork CI needs approval.*No mail sent/);
+    expect(reviews).toMatch(/data-email-action-contrast-ledger.*email\/pull\/8.*1bb62dc.*Merged December 4.*16\.67:1.*No external mail or Registry rollout verified/);
     expect(reviews).toMatch(/data-staff-store-connections-ledger.*dinkuskit\/pull\/187.*0316147.*Open · CI passed.*Not deployed/);
     expect(report).toMatch(/steer-15-2026-11-28\.txt.*steer-16-2026-11-29\.txt.*steer-17-2026-11-29\.txt.*steer-18-2026-12-02\.txt.*steer-19-2026-12-03\.txt/);
     expect(readFileSync('public/dashboard/instructions/steer-16-2026-11-29.txt', 'utf8')).toContain('[Private runtime notes omitted]');
@@ -179,6 +180,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('records recent local journeys without implying a signed upgrade or a live write', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const cases = [
+      ['inventory-legacy-registration', /dismissed the incomplete request without sending it.*saved the corrected registration once.*without adding a duplicate.*not a signed install/],
+      ['email-configured-admin', /pull\/13.*survived reload.*local-only change.*No external mail was sent/],
+      ['email-sender-outcomes', /pull\/10.*as Unknown and did not resend it after restart.*did not verify a deployed sender/],
       ['ship-print-recovery', /same label.*without creating another shipment.*not the hosted deployment/],
       ['accounts-expiry-recovery', /restored the saved address and phone.*old session could not overwrite.*without sending external email/],
       ['inventory-native-registration', /corrected the name by keyboard.*registered once.*not linked to the invalid field.*No live Inventory records changed/],
@@ -202,6 +206,10 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(bugs.split('## 29.')[1]).toMatch(/stock EmDash Admin 1\.2\.0 Classic.*The serving Admin was not tested[\s\S]*no alert\/status role or live region[\s\S]*No screen reader was tested/);
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     expect(reviews).toMatch(/data-ship-pdf-recovery-ledger.*#ship-print-recovery.*No hosted rollout verified/);
+    expect(reviews).toMatch(/data-inventory-sku-registration-ledger.*#inventory-legacy-registration.*Inventory is not installed here/);
+    expect(reviews).toMatch(/data-email-admin-site-address-ledger.*pull\/12.*58188ce.*Merged December 4.*still in review in #13.*No Registry rollout verified/);
+    expect(reviews).toMatch(/data-email-logo-validation-ledger.*pull\/11.*Merged December 4.*separate local change.*No Registry rollout verified/);
+    expect(reviews).toMatch(/data-email-configured-admin-ledger.*pull\/13.*Open.*#email-configured-admin.*Not installed here/);
   });
   it.each([
     ['review-rating-recovery', 15, 21, /without publishing the hidden review/],
@@ -437,7 +445,7 @@ describe('Backroad Bum dashboard route boundaries', () => {
     ]) {
       const row = reviews.match(new RegExp(`<tr data-${marker}-ledger>[^\\n]+`))?.[0];
       expect(row).toContain(pull);
-      const state = marker === 'accounts-envelope' ? 'Merged December 3' : marker === 'reviews-queue' ? 'Open' : 'Merged upstream';
+      const state = marker === 'accounts-envelope' ? 'Merged December 3' : marker === 'reviews-queue' ? 'Merged December 4' : 'Merged upstream';
       expect(row).toContain(state);
       const entry = report.match(new RegExp(`<article[^>]+data-${marker}-history>[^\\n]+`))?.[0];
       expect(entry).toContain(pull);
@@ -487,8 +495,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     const [overview, archive] = report.split('data-dispatch-archive');
-    expect(overview).toMatch(/data-ship-print-recovery-dispatch.*No postage was bought/);
-    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-inventory-preview-expiry-dispatch/);
+    expect(overview).toMatch(/data-inventory-legacy-registration-dispatch.*No live stock changed/);
+    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-ship-print-recovery-dispatch/);
+    expect(archive).toMatch(/data-ship-print-recovery-dispatch.*No postage was bought/);
     expect(archive).toMatch(/data-inventory-preview-expiry-dispatch.*No production stock moved/);
     expect(archive).toMatch(/data-catalog-settings-retry-dispatch.*No live settings changed/);
     expect(archive).toMatch(/data-mixed-order-packing-walk-dispatch.*not deployed here/);
@@ -588,7 +597,7 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(reviews).toMatch(/data-coupon-dollar-amount-ledger.*coupons\/issues\/37.*coupons\/pull\/38.*1afef56.*closed in favor of merged.*coupons\/pull\/45.*Not deployed/);
     expect(reviews).toMatch(/data-inventory-pack-release-ledger.*inventory\/pull\/74.*58aeee5.*No hosted Inventory or migration/);
     expect(reviews).toMatch(/data-review-test-orders-ledger.*reviews\/issues\/16.*not installed here/);
-    expect(reviews).toMatch(/data-order-email-timeout-ledger.*email\/issues\/7.*No external mail/);
+    expect(reviews).toMatch(/data-order-email-timeout-ledger.*email\/issues\/7.*Closed by.*email\/pull\/10.*Unknown without auto-retry.*not verified.*No external mail/);
     const bugs = readFileSync('public/dashboard/emdash-bugs.txt', 'utf8');
     expect(bugs).toContain('the listener and Workerd disappeared');
     expect(bugs).toContain('3.89:1 on the native Orders TEST warning in a disposable install');
