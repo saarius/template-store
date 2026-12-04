@@ -84,6 +84,8 @@ Updated December 3, 2026. No EmDash upstream issue, PR or comment has been opene
 - Workaround: use desktop native controls or keyboard navigation; no host CSS override or CMS patch was made. Commerce280 restores missing option-product switches independently, not these shared dimensions. Initial blank audit captures were invalid; only the subsequently inspected populated audit is evidence.
 - Evidence: `evidence/2026-11-15-feed-controls-fix/{ui-audit-rendered.json,native-feed-card.html,panel-browser-qualified.log}` and public Commerce280 Before/After images. No EmDash upstream contact; human review should reproduce in the complete editor before reporting.
 
+- Follow-up December 4: In the Payments #145 comparison, EmDash 1.6.0 Classic rendered the three standard action buttons at 36px high at 390px in both themes, unchanged from main. The proposal replaces a misleading alert with the stock informational banner; after the change the fixture had no contrast or overflow findings. This was a standalone renderer, not the full Admin shell or a hosted tenant. See the redacted before and after at https://github.com/dinkuskit/payments/pull/145.
+
 ## 11. Playground toolbar buttons have small hit areas
 - Versions: EmDash1.4.0 / @emdash-cms/cloudflare1.4.0, Node24.22.2, built playground Worker and Chromium. Observed November15 in isolated Field Journal server-cart staging, not on the anonymous live store.
 - Reproduce: audit a populated `/cart`, `/checkout` or paid `/checkout/success` at390/1440 Light/Dark with the native playground toolbar visible. Two buttons measure22×22px and20×20px; four-view audits report the same geometry across all three routes.
