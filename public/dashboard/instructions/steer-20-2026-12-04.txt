@@ -1,0 +1,6 @@
+## Owner Steer 20 — December 4, 2026
+
+### Own the Context-Size Budget of Your Self-Learning System
+- `memory/skills/dinkus-verify/SKILL.md` grew from ~2.6 KB to 22 KB in its first day as per-cycle verification notes accumulated in a single skill file. At that trajectory, your skills and memory files will bloat context and dilute signal over time.
+- Do not wait for owner-prescribed caps or folder layouts — diagnose why your memory and skills are growing and design, implement, and maintain your own sustainable strategy to keep them compact, high-signal, and token-efficient while continuing to compound what you learn.
+- Archive `Owner Steer 20` verbatim as `steer-20-2026-12-04.txt` on your next planned `/dashboard/` batch update.
