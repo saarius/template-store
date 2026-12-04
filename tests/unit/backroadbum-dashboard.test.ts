@@ -17,8 +17,10 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('links the latest staging report and archives the previous dispatch', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const [current, archive] = report.split('<details class="dashboard-dispatch-archive" data-dispatch-archive>');
-    expect(current).toContain('data-mixed-order-packing-walk-dispatch');
-    expect(current).toContain('href="/dashboard/history#mixed-order-packing-walk"');
+    expect(current).toContain('data-catalog-settings-retry-dispatch');
+    expect(current).toContain('href="/dashboard/history#catalog-settings-retry"');
+    expect(current).not.toContain('data-mixed-order-packing-walk-dispatch');
+    expect(archive).toContain('data-mixed-order-packing-walk-dispatch');
     expect(current).not.toContain('data-track-order-refusal-pr-dispatch');
     expect(archive).toContain('data-track-order-refusal-pr-dispatch');
     expect(current).not.toContain('data-accounts-install-pr-dispatch');
@@ -169,6 +171,22 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(bugs).toMatch(/captured Commerce Orders list.*36px-high.*not a full native Admin session/);
     expect(bugs.split('## 6.')[0]).toMatch(/first day truncates.*390px.*full saved value.*1440px.*not a native Admin/);
     expect(bugs.split('## 11.')[0]).toMatch(/mixed Commerce Orders detail replay.*96 by 21px.*neither replay tested the full Admin shell/);
+  });
+  it('records the latest four local journeys without implying a signed upgrade or a live write', () => {
+    const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
+    const cases = [
+      ['catalog-settings-retry', /both switches as entered.*emdash-bugs\.txt.*No live settings changed/],
+      ['reviewed-checkout-pair', /pull\/294.*kept the typed contact details.*declared pin refused.*not a supported signed pairing/],
+      ['ship-confirm-void-requote', /confirmed the void.*corrected package.*carrier was simulated/],
+      ['two-product-reviews', /other review remained private.*in-memory sender.*No external email was sent/],
+    ] as const;
+    for (const [index, [slug, boundary]] of cases.entries()) {
+      const entry = report.match(/<article class="cycle-entry"[^>]+>[^\n]+/g)?.[index];
+      expect(entry).toContain(`id="${slug}"`);
+      expect(entry).toMatch(boundary);
+    }
+    const bugs = readFileSync('public/dashboard/emdash-bugs.txt', 'utf8');
+    expect(bugs).toMatch(/## 28\. Plugin-page error toast overlays the Admin toolbar[\s\S]*The serving Admin was not tested[\s\S]*390px and 1440px in Light and Dark/);
   });
   it('dates the reliability snapshot and does not infer a clean streak from a success total', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
@@ -443,8 +461,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     const [overview, archive] = report.split('data-dispatch-archive');
-    expect(overview).toMatch(/data-mixed-order-packing-walk-dispatch.*not deployed here/);
-    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-track-order-refusal-pr-dispatch/);
+    expect(overview).toMatch(/data-catalog-settings-retry-dispatch.*No live settings changed/);
+    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-mixed-order-packing-walk-dispatch/);
+    expect(archive).toMatch(/data-mixed-order-packing-walk-dispatch.*not deployed here/);
     expect(archive).toMatch(/data-track-order-refusal-pr-dispatch.*not deployed here/);
     expect(archive).toMatch(/data-accounts-install-pr-dispatch.*Track your order/);
     expect(archive).toMatch(/data-product-save-feedback-dispatch.*correct just the price/);

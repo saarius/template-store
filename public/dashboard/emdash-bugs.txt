@@ -181,4 +181,9 @@ Updated December 3, 2026. No EmDash upstream issue, PR or comment has been opene
 - Cause: the toggle element declares a description but its renderer passes only label, state and callback to the switch. The corresponding EmDash 1.7.0 source was unchanged; that version was not browser-tested.
 - Workaround: see the 30-day rule at https://github.com/dinkuskit/reviews before re-enabling requests. Plugin authors can use a separate visible context block for essential help. No plugin patch, host patch, live settings change or EmDash contact.
 
+## 28. Plugin-page error toast overlays the Admin toolbar
+- Versions: stock EmDash Admin 1.6.0 Classic in a disposable local Workerd store with a source-built Commerce plugin. The serving Admin was not tested.
+- Reproduce: submit a Catalog settings change when storage refuses the write. The translucent error toast appears over the top-right toolbar, whose controls show through the message. Observed at 390px and 1440px in Light and Dark. The form’s inline reason remained readable, and an ordinary retry succeeded; keyboard or pointer obstruction was not measured.
+- Placement: the plugin-page renderer fixes the toast to the upper-right with a translucent error background. The locally reviewed EmDash source still uses those styles; that build was not browser-tested. Use the inline message to recover. No host patch or EmDash contact.
+
 Owner Steer1 prioritizes the hosted DinkusKit customer flow. This ledger does not justify further local service replicas, publication to EmDash or a speculative framework backlog.
