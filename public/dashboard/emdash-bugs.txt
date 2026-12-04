@@ -86,6 +86,8 @@ Updated December 3, 2026. No EmDash upstream issue, PR or comment has been opene
 
 - Follow-up December 4: In the Payments #145 comparison, EmDash 1.6.0 Classic rendered the three standard action buttons at 36px high at 390px in both themes, unchanged from main. The proposal replaces a misleading alert with the stock informational banner; after the change the fixture had no contrast or overflow findings. This was a standalone renderer, not the full Admin shell or a hosted tenant. See the redacted before and after at https://github.com/dinkuskit/payments/pull/145.
 
+- Follow-up December 4: The captured Commerce Orders list on EmDash 1.6.0 Classic had six 36px-high action targets at 390px in both themes. They were unchanged before and after a local list-position fix, with no overflow or contrast findings. This was a replay of synthetic Commerce responses, not a full native Admin session or a physical phone. The separate loss of keyboard focus after Inspect is still tracked in #12.
+
 ## 11. Playground toolbar buttons have small hit areas
 - Versions: EmDash1.4.0 / @emdash-cms/cloudflare1.4.0, Node24.22.2, built playground Worker and Chromium. Observed November15 in isolated Field Journal server-cart staging, not on the anonymous live store.
 - Reproduce: audit a populated `/cart`, `/checkout` or paid `/checkout/success` at390/1440 Light/Dark with the native playground toolbar visible. Two buttons measure22×22px and20×20px; four-view audits report the same geometry across all three routes.
