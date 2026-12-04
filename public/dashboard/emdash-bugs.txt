@@ -46,6 +46,8 @@ Updated December 3, 2026. No EmDash upstream issue, PR or comment has been opene
 - Workaround: read the current paragraph carefully and use Correct address for separate labeled inputs. Commerce PR261 proposes one wrapping Section per fact;848 unit/workflow,111 integration, official Registry size and installed desktop/phone checks pass locally. Signed store plugin remains unchanged pending release.
 - Evidence: evidence/2026-11-11-order-detail-live-baseline.json and2026-11-11-address-dogfood-cycle.md. Native merchant captures are private/ignored; the upstream PR includes synthetic tests only. No EmDash upstream contact.
 
+- Follow-up December 4: In the Coupons #47 renderer replay on EmDash Blocks/Classic 1.5.0, the standard Fields value for the first day truncates the time and time zone at 390px. The full saved value is present at 1440px and in the stock title attribute; no date or viewport width changed. See https://github.com/dinkuskit/coupons/pull/47. This is not a native Admin or physical-phone test.
+
 ## 6. Expanded product-block keyboard reordering needs a collapsed-view workaround
 - Versions: serving EmDash1.4.0 (`10beb8c5a` in admin), Node24.22.2, Chromium through Playwright1.61.1.
 - Observed November12 while authoring tee fit content: with three unequal-height expanded blocks (care, fit instructions, specification rows), Space → ArrowDown → ArrowDown → Space moved the first block only one position in an automated native-editor task. A subsequent mixed-handle sequence did not achieve the desired order. This is an observed editing sharp edge, not an isolated CMS defect or manual/physical-keyboard reproduction.
@@ -87,6 +89,8 @@ Updated December 3, 2026. No EmDash upstream issue, PR or comment has been opene
 - Follow-up December 4: In the Payments #145 comparison, EmDash 1.6.0 Classic rendered the three standard action buttons at 36px high at 390px in both themes, unchanged from main. The proposal replaces a misleading alert with the stock informational banner; after the change the fixture had no contrast or overflow findings. This was a standalone renderer, not the full Admin shell or a hosted tenant. See the redacted before and after at https://github.com/dinkuskit/payments/pull/145.
 
 - Follow-up December 4: The captured Commerce Orders list on EmDash 1.6.0 Classic had six 36px-high action targets at 390px in both themes. They were unchanged before and after a local list-position fix, with no overflow or contrast findings. This was a replay of synthetic Commerce responses, not a full native Admin session or a physical phone. The separate loss of keyboard focus after Inspect is still tracked in #12.
+
+- Follow-up December 4: The Coupons detail replay on Classic 1.5.0 kept three 36px-high action targets at 390px in both themes. The mixed Commerce Orders detail replay on Classic 1.6.0 kept three 36px-high phone actions and a 96 by 21px desktop Order record disclosure. Before and after matched; neither replay tested the full Admin shell or a physical phone.
 
 ## 11. Playground toolbar buttons have small hit areas
 - Versions: EmDash1.4.0 / @emdash-cms/cloudflare1.4.0, Node24.22.2, built playground Worker and Chromium. Observed November15 in isolated Field Journal server-cart staging, not on the anonymous live store.

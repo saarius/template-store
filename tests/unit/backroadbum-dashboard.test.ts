@@ -17,8 +17,10 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('links the latest staging report and archives the previous dispatch', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const [current, archive] = report.split('<details class="dashboard-dispatch-archive" data-dispatch-archive>');
-    expect(current).toContain('data-track-order-refusal-pr-dispatch');
-    expect(current).toContain('href="/dashboard/history#track-order-refusal-pr"');
+    expect(current).toContain('data-mixed-order-packing-walk-dispatch');
+    expect(current).toContain('href="/dashboard/history#mixed-order-packing-walk"');
+    expect(current).not.toContain('data-track-order-refusal-pr-dispatch');
+    expect(archive).toContain('data-track-order-refusal-pr-dispatch');
     expect(current).not.toContain('data-accounts-install-pr-dispatch');
     expect(archive).toContain('data-accounts-install-pr-dispatch');
     expect(archive).toContain('data-product-save-feedback-dispatch');
@@ -142,6 +144,10 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     for (const [slug, pr, head, boundary] of [
+      ['coupons-toggle-pr', 'coupons/pull/47', 'e6ae18d', /CI passed.*local renderer.*Not installed here/],
+      ['stable-first-product-pr', 'dinkuskit/pull/188', '2815478', /CI passed.*would publish on merge.*release hold/],
+      ['storefront-search-controls-pr', 'template-store/pull/309', '521fce3', /All four CI browser shards passed.*Not deployed/],
+      ['inventory-location-totals-pr', 'inventory/pull/88', 'f073338', /CI passed.*both location rows.*not production Inventory/],
       ['track-order-refusal-pr', 'template-store/pull/308', '94c3cd1', /CI passed.*Not deployed/],
       ['courier-install-version-pr', 'courier/pull/9', '8df50df', /did not start its jobs.*No deployed timer change/],
       ['inventory-first-count-pr', 'inventory/pull/87', 'f22ff69', /CI passed.*Docs only/],
@@ -158,7 +164,11 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(reviews).toMatch(/data-store-title-feeds-pr-ledger.*before Playwright.*exact-head rerun still needs maintainer action/);
     expect(reviews).toMatch(/data-late-review-invitation-ledger.*Closed by merged.*reviews\/pull\/24.*signed install is unchanged/);
     expect(reviews).toMatch(/data-reviews-sender-attempts-ledger.*Closed by merged.*reviews\/pull\/25.*Review mail is off/);
-    expect(readFileSync('public/dashboard/emdash-bugs.txt', 'utf8')).toMatch(/captured Commerce Orders list.*36px-high.*not a full native Admin session/);
+    expect(report).toMatch(/data-mixed-order-packing-walk-history.*no hosted shipment or signed installation/i);
+    const bugs = readFileSync('public/dashboard/emdash-bugs.txt', 'utf8');
+    expect(bugs).toMatch(/captured Commerce Orders list.*36px-high.*not a full native Admin session/);
+    expect(bugs.split('## 6.')[0]).toMatch(/first day truncates.*390px.*full saved value.*1440px.*not a native Admin/);
+    expect(bugs.split('## 11.')[0]).toMatch(/mixed Commerce Orders detail replay.*96 by 21px.*neither replay tested the full Admin shell/);
   });
   it('dates the reliability snapshot and does not infer a clean streak from a success total', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
@@ -433,8 +443,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     const [overview, archive] = report.split('data-dispatch-archive');
-    expect(overview).toMatch(/data-track-order-refusal-pr-dispatch.*not deployed here/);
-    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-accounts-install-pr-dispatch/);
+    expect(overview).toMatch(/data-mixed-order-packing-walk-dispatch.*not deployed here/);
+    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-track-order-refusal-pr-dispatch/);
+    expect(archive).toMatch(/data-track-order-refusal-pr-dispatch.*not deployed here/);
     expect(archive).toMatch(/data-accounts-install-pr-dispatch.*Track your order/);
     expect(archive).toMatch(/data-product-save-feedback-dispatch.*correct just the price/);
     expect(archive).toMatch(/data-ship-box-form-retry-dispatch.*keeps the draft.*has not shipped/);
