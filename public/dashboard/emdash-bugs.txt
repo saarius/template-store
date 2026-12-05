@@ -94,6 +94,8 @@ Updated December 3, 2026. No EmDash upstream issue, PR or comment has been opene
 
 - December 5 follow-up: The disconnected Payments Admin on EmDash 1.6.0 had 34px-high toolbar controls at phone width, while the two merchant actions in a separate connected Classic replay measured 36px. Keyboard navigation still reached Connect in the native test. These were a local seeded Admin and a separate renderer replay, not a hosted tenant or a physical phone. See the setup readback at https://backroadbum.com/dashboard/history#payments-setup-after-diagnostic.
 
+- December 5 follow-up: In a local native Reviews Admin on EmDash 1.6.0, two shell buttons measured 34×34px and one measured 26×26px at 390px in Light and Dark. They were unchanged by the reply-form proposal. This is a shell sizing observation, not testing on a physical phone or a fix to EmDash. See https://backroadbum.com/dashboard/history#review-reply-refusal.
+
 ## 11. Playground toolbar buttons have small hit areas
 - Versions: EmDash1.4.0 / @emdash-cms/cloudflare1.4.0, Node24.22.2, built playground Worker and Chromium. Observed November15 in isolated Field Journal server-cart staging, not on the anonymous live store.
 - Reproduce: audit a populated `/cart`, `/checkout` or paid `/checkout/success` at390/1440 Light/Dark with the native playground toolbar visible. Two buttons measure22×22px and20×20px; four-view audits report the same geometry across all three routes.
