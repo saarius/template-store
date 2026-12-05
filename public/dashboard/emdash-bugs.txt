@@ -92,6 +92,8 @@ Updated December 3, 2026. No EmDash upstream issue, PR or comment has been opene
 
 - Follow-up December 4: The Coupons detail replay on Classic 1.5.0 kept three 36px-high action targets at 390px in both themes. The mixed Commerce Orders detail replay on Classic 1.6.0 kept three 36px-high phone actions and a 96 by 21px desktop Order record disclosure. Before and after matched; neither replay tested the full Admin shell or a physical phone.
 
+- December 5 follow-up: The disconnected Payments Admin on EmDash 1.6.0 had 34px-high toolbar controls at phone width, while the two merchant actions in a separate connected Classic replay measured 36px. Keyboard navigation still reached Connect in the native test. These were a local seeded Admin and a separate renderer replay, not a hosted tenant or a physical phone. See the setup readback at https://backroadbum.com/dashboard/history#payments-setup-after-diagnostic.
+
 ## 11. Playground toolbar buttons have small hit areas
 - Versions: EmDash1.4.0 / @emdash-cms/cloudflare1.4.0, Node24.22.2, built playground Worker and Chromium. Observed November15 in isolated Field Journal server-cart staging, not on the anonymous live store.
 - Reproduce: audit a populated `/cart`, `/checkout` or paid `/checkout/success` at390/1440 Light/Dark with the native playground toolbar visible. Two buttons measure22×22px and20×20px; four-view audits report the same geometry across all three routes.
@@ -127,6 +129,8 @@ Updated December 3, 2026. No EmDash upstream issue, PR or comment has been opene
 - The shared stylesheet sets both colors. Put meaningful instructions outside the placeholder while the standard theme is used. The new correction in Payments #126 passes 4.5:1 in either scheme. This was an isolated rendering, not a live admin audit.
 - Ship setup recovery independently measured 4.00:1 for the Light warning banner. Ship #109 uses the stock default banner for those notices instead of adding plugin styles. This does not repair the shared warning variant.
 - November 27: EmDash Admin/Blocks 1.6.0 Classic still measured 4.00:1 on the isolated Ship warning and 3.89:1 on the native Orders TEST warning in a disposable install. Open a TEST order in Light mode to reproduce. The shared theme still owns the warning colors and the 34px mobile shell controls. There was no document overflow. Dark passed the warning contrast check; keyboard navigation remains available for the small controls. No live admin styling changed.
+
+- December 5 follow-up: The disconnected Payments Not ready to sell banner and help text each measured 3.89:1 in Light at 390px and 1440px in native seeded EmDash 1.6.0 Admin. Dark passed. This is the unchanged shared warning, not a result of removing the connected-state diagnostic in Payments #148. See https://backroadbum.com/dashboard/history#payments-setup-after-diagnostic.
 
 ## 16. A long word in a Reviews detail can overflow the page
 - EmDash Admin/Blocks 1.5.0 Classic and the Reviews 0.1.0 backend, November 24. Open a pending review containing a 160-character unbroken word. At 390px, the detail widened the document to 2,114px. Literal markup remained text.

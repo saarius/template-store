@@ -17,8 +17,10 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('links the latest staging report and archives the previous dispatch', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const [current, archive] = report.split('<details class="dashboard-dispatch-archive" data-dispatch-archive>');
-    expect(current).toContain('data-email-deleted-logo-dispatch');
-    expect(current).toContain('href="/dashboard/history#email-deleted-logo"');
+    expect(current).toContain('data-ship-reprint-refusal-dispatch');
+    expect(current).toContain('href="/dashboard/history#ship-reprint-refusal"');
+    expect(current).not.toContain('data-email-deleted-logo-dispatch');
+    expect(archive).toContain('data-email-deleted-logo-dispatch');
     expect(current).not.toContain('data-inventory-legacy-registration-dispatch');
     expect(archive).toContain('data-inventory-legacy-registration-dispatch');
     expect(current).not.toContain('data-ship-print-recovery-dispatch');
@@ -66,7 +68,7 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it.each([
     ['accounts-install-pr', 'accounts/pull/10', '561ddf1', /Open ·.*Docs only/],
     ['payments-identity-pr', 'payments/pull/145', '3e32f75', /Closed without merge.*No hosted rollout verified/],
-    ['ship-expired-print-pr', 'ship/pull/127', 'b45ef6a', /Open ·.*Simulated carrier; not deployed/],
+    ['ship-expired-print-pr', 'ship/pull/127', 'b45ef6a', /Open · Product CI passed; review flagged stale feature-map text.*maintainer #128.*Simulated carrier; not deployed/],
     ['inventory-move-draft-pr', 'inventory/pull/86', '96b64b7', /Merged December 5.*Inventory is not installed here/],
   ])('links %s to its source outcome, not a release', (slug, pr, commit, boundary) => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
@@ -138,7 +140,7 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(report).toMatch(/data-order-lookup-tax-line-history.*\$30\.04.*\$2\.54.*newer Commerce build.*no payment or live change/);
     expect(reviews).toMatch(/data-pending-payment-pages-ledger.*payments\/pull\/140.*Closed as fixed in Payments.*Commerce main still reads the first page only.*consumer adoption and hosted recovery were not verified/);
     expect(reviews).toMatch(/data-email-action-contrast-ledger.*email\/pull\/8.*1bb62dc.*Merged December 4.*16\.67:1.*No external mail or Registry rollout verified/);
-    expect(reviews).toMatch(/data-staff-store-connections-ledger.*dinkuskit\/pull\/187.*0316147.*Open · CI passed.*Not deployed/);
+    expect(reviews).toMatch(/data-staff-store-connections-ledger.*dinkuskit\/pull\/187.*1e1c25a.*Merged December 5.*Not deployed/);
     expect(report).toMatch(/steer-15-2026-11-28\.txt.*steer-16-2026-11-29\.txt.*steer-17-2026-11-29\.txt.*steer-18-2026-12-02\.txt.*steer-19-2026-12-03\.txt/);
     expect(readFileSync('public/dashboard/instructions/steer-16-2026-11-29.txt', 'utf8')).toContain('[Private runtime notes omitted]');
     expect(readFileSync('public/dashboard/instructions/steer-17-2026-11-29.txt', 'utf8')).toContain('PR-First Contribution Rule');
@@ -154,14 +156,14 @@ describe('Backroad Bum dashboard route boundaries', () => {
     for (const [slug, pr, head, boundary] of [
       ['coupons-toggle-pr', 'coupons/pull/47', '4adf04b', /Merged December 5.*local renderer.*Not installed here/],
       ['stable-first-product-pr', 'dinkuskit/pull/188', '2815478', /Open · CI passed.*holding publication.*Commerce 0\.9 and EmDash 1\.7\.0/],
-      ['storefront-search-controls-pr', 'template-store/pull/309', '521fce3', /All four CI browser shards passed.*Not deployed/],
-      ['inventory-location-totals-pr', 'inventory/pull/88', 'f073338', /CI passed.*both location rows.*not production Inventory/],
-      ['track-order-refusal-pr', 'template-store/pull/308', '94c3cd1', /CI passed.*Not deployed/],
+      ['storefront-search-controls-pr', 'template-store/pull/309', 'cceeedd', /Merged December 5.*All four CI browser shards passed.*Not deployed/],
+      ['inventory-location-totals-pr', 'inventory/pull/88', 'd5f0c23', /Merged December 5.*both location rows without changing JSON.*not production Inventory/],
+      ['track-order-refusal-pr', 'template-store/pull/308', 'd624352', /Merged December 5.*Not deployed/],
       ['courier-install-version-pr', 'courier/pull/9', '8df50df', /Closed without merge.*v0\.1\.0.*No deployed timer change/],
-      ['inventory-first-count-pr', 'inventory/pull/87', 'cfdc16c', /Open · CI passed.*example validator.*Docs only/],
+      ['inventory-first-count-pr', 'inventory/pull/87', '934bb77', /Merged December 5.*example validator.*Docs only/],
       ['authorize-net-handoff-pr', 'payments/pull/146', '79a74d2', /Merged December 5.*intercepted the provider request.*no hosted rollout or payment readiness verified/],
-      ['review-stars-pr', 'template-store/pull/307', 'c9e337c', /CI passed.*not deployed/],
-      ['review-refusal-pr', 'template-store/pull/306', 'd97576d', /CI passed.*not installed here/],
+      ['review-stars-pr', 'template-store/pull/307', '2945328', /Merged December 5.*not deployed/],
+      ['review-refusal-pr', 'template-store/pull/306', 'f76ec10', /Open.*CI browser shards passed on the refreshed head.*not installed here/],
     ] as const) {
       const row = reviews.match(new RegExp(`<tr data-${slug}-ledger>[^\\n]+`))?.[0];
       expect(row).toContain(head);
@@ -186,6 +188,11 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('records recent local journeys without implying a signed upgrade or a live write', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const cases = [
+      ['ship-reprint-refusal', /pull\/128.*served the saved copy next time.*completed order rejected replacement.*No live carrier or postage/],
+      ['inventory-cli-connection-recovery', /pull\/90.*pending command or its JSON output.*original receipt.*without writing stock twice/],
+      ['physical-checkout-refusal', /kept the draft and made no payment attempt.*simulated TEST payment.*does not establish signed rollout/],
+      ['inventory-stock-preview', /refused without writing a receipt.*pull\/89.*stock survived reload.*no production stock/i],
+      ['payments-setup-after-diagnostic', /pull\/148.*separate disconnected native Admin.*v0\.5\.0 predates the removal.*neither check verifies hosted rollout/],
       ['email-deleted-logo', /broken image.*pull\/14.*uses the store name instead.*No external email or signed installation/],
       ['reviews-expiry-window', /pull\/28.*before expiry.*after restart, neither was sent again.*not the live sender/],
       ['payments-cli-first-connect', /business country.*pull\/147.*same test account without contacting Stripe/],
@@ -213,7 +220,12 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const bugs = readFileSync('public/dashboard/emdash-bugs.txt', 'utf8');
     expect(bugs).toMatch(/## 28\. Plugin-page error toast overlays the Admin toolbar[\s\S]*The serving Admin was not tested[\s\S]*390px and 1440px in Light and Dark/);
     expect(bugs.split('## 29.')[1]).toMatch(/stock EmDash Admin 1\.2\.0 Classic.*The serving Admin was not tested[\s\S]*no alert\/status role or live region[\s\S]*No screen reader was tested/);
+    expect(bugs.split('## 11.')[0]).toMatch(/disconnected Payments Admin.*34px.*separate connected Classic replay.*36px.*not a hosted tenant/);
+    expect(bugs.split('## 16.')[0]).toMatch(/Payments Not ready to sell.*3\.89:1 in Light.*Dark passed.*unchanged shared warning/);
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
+    expect(reviews).toMatch(/data-inventory-cli-connection-recovery-ledger.*pull\/90.*Open.*original receipt.*not installed here/);
+    expect(reviews).toMatch(/data-inventory-stock-preview-ledger.*pull\/89.*Open.*Local Admin proof.*not installed here/);
+    expect(reviews).toMatch(/data-commerce-inventory-setup-ledger.*pull\/353.*737900a.*Merged December 5.*Docs only/);
     expect(reviews).toMatch(/data-ship-pdf-recovery-ledger.*#ship-print-recovery.*No hosted rollout verified/);
     expect(reviews).toMatch(/data-inventory-sku-registration-ledger.*#inventory-legacy-registration.*Inventory is not installed here/);
     expect(reviews).toMatch(/data-email-admin-site-address-ledger.*pull\/12.*58188ce.*Merged December 4.*pull\/13.*merged #13.*No Registry rollout verified/);
@@ -505,8 +517,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     const [overview, archive] = report.split('data-dispatch-archive');
-    expect(overview).toMatch(/data-email-deleted-logo-dispatch.*No external mail was sent/);
-    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-inventory-legacy-registration-dispatch/);
+    expect(overview).toMatch(/data-ship-reprint-refusal-dispatch.*No postage was bought/);
+    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-email-deleted-logo-dispatch/);
+    expect(archive).toMatch(/data-email-deleted-logo-dispatch.*No external mail was sent/);
     expect(archive).toMatch(/data-inventory-legacy-registration-dispatch.*No live stock changed/);
     expect(archive).toMatch(/data-ship-print-recovery-dispatch.*No postage was bought/);
     expect(archive).toMatch(/data-inventory-preview-expiry-dispatch.*No production stock moved/);
