@@ -17,8 +17,10 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('links the latest staging report and archives the previous dispatch', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const [current, archive] = report.split('<details class="dashboard-dispatch-archive" data-dispatch-archive>');
-    expect(current).toContain('data-inventory-legacy-registration-dispatch');
-    expect(current).toContain('href="/dashboard/history#inventory-legacy-registration"');
+    expect(current).toContain('data-email-deleted-logo-dispatch');
+    expect(current).toContain('href="/dashboard/history#email-deleted-logo"');
+    expect(current).not.toContain('data-inventory-legacy-registration-dispatch');
+    expect(archive).toContain('data-inventory-legacy-registration-dispatch');
     expect(current).not.toContain('data-ship-print-recovery-dispatch');
     expect(archive).toContain('data-ship-print-recovery-dispatch');
     expect(current).not.toContain('data-inventory-preview-expiry-dispatch');
@@ -62,18 +64,17 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(readFileSync('public/dashboard/emdash-bugs.txt', 'utf8')).toMatch(/## 27\. Block Kit toggle descriptions do not reach merchants[\s\S]*30 days past due/);
   });
   it.each([
-    ['accounts-install-pr', 'accounts/pull/10', '561ddf1', /Docs only/],
-    ['payments-identity-pr', 'payments/pull/145', '3e32f75', /package preview skipped.*Not deployed/],
-    ['ship-expired-print-pr', 'ship/pull/127', 'b45ef6a', /Simulated carrier; not deployed/],
-    ['inventory-move-draft-pr', 'inventory/pull/86', 'ce9df29', /Inventory is not installed here/],
-  ])('links %s to the exact open proposal, not a release', (slug, pr, head, boundary) => {
+    ['accounts-install-pr', 'accounts/pull/10', '561ddf1', /Open ·.*Docs only/],
+    ['payments-identity-pr', 'payments/pull/145', '3e32f75', /Closed without merge.*No hosted rollout verified/],
+    ['ship-expired-print-pr', 'ship/pull/127', 'b45ef6a', /Open ·.*Simulated carrier; not deployed/],
+    ['inventory-move-draft-pr', 'inventory/pull/86', '96b64b7', /Merged December 5.*Inventory is not installed here/],
+  ])('links %s to its source outcome, not a release', (slug, pr, commit, boundary) => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     expect(report.match(new RegExp(`<article[^>]+id="${slug}"[^>]*>[^\\n]+`))?.[0]).toContain(pr);
     const row = reviews.match(new RegExp(`<tr data-${slug}-ledger>[^\\n]+`))?.[0];
     expect(row).toContain(pr);
-    expect(row).toContain(head);
-    expect(row).toContain('Open ·');
+    expect(row).toContain(commit);
     expect(row).toMatch(boundary);
   });
   it.each([
@@ -135,7 +136,7 @@ describe('Backroad Bum dashboard route boundaries', () => {
       expect(row).toContain('CI passed');
     }
     expect(report).toMatch(/data-order-lookup-tax-line-history.*\$30\.04.*\$2\.54.*newer Commerce build.*no payment or live change/);
-    expect(reviews).toMatch(/data-pending-payment-pages-ledger.*payments\/pull\/140.*Commerce main still reads the first page only.*issue remains open/);
+    expect(reviews).toMatch(/data-pending-payment-pages-ledger.*payments\/pull\/140.*Closed as fixed in Payments.*Commerce main still reads the first page only.*consumer adoption and hosted recovery were not verified/);
     expect(reviews).toMatch(/data-email-action-contrast-ledger.*email\/pull\/8.*1bb62dc.*Merged December 4.*16\.67:1.*No external mail or Registry rollout verified/);
     expect(reviews).toMatch(/data-staff-store-connections-ledger.*dinkuskit\/pull\/187.*0316147.*Open · CI passed.*Not deployed/);
     expect(report).toMatch(/steer-15-2026-11-28\.txt.*steer-16-2026-11-29\.txt.*steer-17-2026-11-29\.txt.*steer-18-2026-12-02\.txt.*steer-19-2026-12-03\.txt/);
@@ -151,24 +152,29 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     for (const [slug, pr, head, boundary] of [
-      ['coupons-toggle-pr', 'coupons/pull/47', 'e6ae18d', /CI passed.*local renderer.*Not installed here/],
-      ['stable-first-product-pr', 'dinkuskit/pull/188', '2815478', /CI passed.*would publish on merge.*release hold/],
+      ['coupons-toggle-pr', 'coupons/pull/47', '4adf04b', /Merged December 5.*local renderer.*Not installed here/],
+      ['stable-first-product-pr', 'dinkuskit/pull/188', '2815478', /Open · CI passed.*holding publication.*Commerce 0\.9 and EmDash 1\.7\.0/],
       ['storefront-search-controls-pr', 'template-store/pull/309', '521fce3', /All four CI browser shards passed.*Not deployed/],
       ['inventory-location-totals-pr', 'inventory/pull/88', 'f073338', /CI passed.*both location rows.*not production Inventory/],
       ['track-order-refusal-pr', 'template-store/pull/308', '94c3cd1', /CI passed.*Not deployed/],
-      ['courier-install-version-pr', 'courier/pull/9', '8df50df', /did not start its jobs.*No deployed timer change/],
-      ['inventory-first-count-pr', 'inventory/pull/87', 'f22ff69', /CI passed.*Docs only/],
-      ['authorize-net-handoff-pr', 'payments/pull/146', '5a20448', /intercepted the provider request.*not a payment readiness test/],
+      ['courier-install-version-pr', 'courier/pull/9', '8df50df', /Closed without merge.*v0\.1\.0.*No deployed timer change/],
+      ['inventory-first-count-pr', 'inventory/pull/87', 'cfdc16c', /Open · CI passed.*example validator.*Docs only/],
+      ['authorize-net-handoff-pr', 'payments/pull/146', '79a74d2', /Merged December 5.*intercepted the provider request.*no hosted rollout or payment readiness verified/],
       ['review-stars-pr', 'template-store/pull/307', 'c9e337c', /CI passed.*not deployed/],
       ['review-refusal-pr', 'template-store/pull/306', 'd97576d', /CI passed.*not installed here/],
     ] as const) {
       const row = reviews.match(new RegExp(`<tr data-${slug}-ledger>[^\\n]+`))?.[0];
       expect(row).toContain(head);
-      expect(row).toContain('Open ·');
+      expect(row).toContain(pr);
       expect(row).toMatch(boundary);
       expect(report.match(new RegExp(`<article[^>]+id="${slug}"[^>]*>[^\\n]+`))?.[0]).toContain(pr);
     }
-    expect(reviews).toMatch(/data-store-title-feeds-pr-ledger.*before Playwright.*exact-head rerun still needs maintainer action/);
+    expect(reviews).toMatch(/data-store-title-feeds-pr-ledger.*68568de.*Merged December 5.*four browser shards passed.*Not deployed here/);
+    expect(reviews).toMatch(/data-payments-identity-pr-ledger.*Closed without merge.*pull\/148.*images show the closed proposal, not the replacement.*No hosted rollout verified/);
+    expect(reviews).toMatch(/data-reviews-expiry-window-ledger.*79db220.*Merged December 5.*owner explicitly overrode the external proof hold.*not cleared automatically.*No Registry rollout verified/);
+    expect(reviews).toMatch(/data-payments-cli-first-connect-ledger.*pull\/147.*Open.*business country.*no provider traffic/);
+    expect(reviews).toMatch(/data-inventory-move-draft-pr-ledger.*96b64b7.*Merged December 5.*corrected move.*Inventory is not installed here/);
+    expect(reviews).toMatch(/data-product-save-feedback-pr-ledger.*8a8cef0.*Merged December 5.*Not deployed/);
     expect(reviews).toMatch(/data-late-review-invitation-ledger.*Closed by merged.*reviews\/pull\/24.*signed install is unchanged/);
     expect(reviews).toMatch(/data-reviews-sender-attempts-ledger.*Closed by merged.*reviews\/pull\/25.*Review mail is off/);
     expect(report).toMatch(/data-mixed-order-packing-walk-history.*no hosted shipment or signed installation/i);
@@ -180,6 +186,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('records recent local journeys without implying a signed upgrade or a live write', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const cases = [
+      ['email-deleted-logo', /broken image.*pull\/14.*uses the store name instead.*No external email or signed installation/],
+      ['reviews-expiry-window', /pull\/28.*before expiry.*after restart, neither was sent again.*not the live sender/],
+      ['payments-cli-first-connect', /business country.*pull\/147.*same test account without contacting Stripe/],
       ['inventory-legacy-registration', /dismissed the incomplete request without sending it.*saved the corrected registration once.*without adding a duplicate.*not a signed install/],
       ['email-configured-admin', /pull\/13.*survived reload.*local-only change.*No external mail was sent/],
       ['email-sender-outcomes', /pull\/10.*as Unknown and did not resend it after restart.*did not verify a deployed sender/],
@@ -207,9 +216,10 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     expect(reviews).toMatch(/data-ship-pdf-recovery-ledger.*#ship-print-recovery.*No hosted rollout verified/);
     expect(reviews).toMatch(/data-inventory-sku-registration-ledger.*#inventory-legacy-registration.*Inventory is not installed here/);
-    expect(reviews).toMatch(/data-email-admin-site-address-ledger.*pull\/12.*58188ce.*Merged December 4.*still in review in #13.*No Registry rollout verified/);
-    expect(reviews).toMatch(/data-email-logo-validation-ledger.*pull\/11.*Merged December 4.*separate local change.*No Registry rollout verified/);
-    expect(reviews).toMatch(/data-email-configured-admin-ledger.*pull\/13.*Open.*#email-configured-admin.*Not installed here/);
+    expect(reviews).toMatch(/data-email-admin-site-address-ledger.*pull\/12.*58188ce.*Merged December 4.*pull\/13.*merged #13.*No Registry rollout verified/);
+    expect(reviews).toMatch(/data-email-logo-validation-ledger.*pull\/11.*Merged December 4.*pull\/14.*separate proposal.*No Registry rollout verified/);
+    expect(reviews).toMatch(/data-email-configured-admin-ledger.*pull\/13.*ae33b39.*Merged December 5.*#email-configured-admin.*Not installed here/);
+    expect(reviews).toMatch(/data-email-deleted-logo-ledger.*pull\/14.*Open.*#email-deleted-logo.*No external mail or Registry rollout/);
   });
   it.each([
     ['review-rating-recovery', 15, 21, /without publishing the hidden review/],
@@ -495,8 +505,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     const [overview, archive] = report.split('data-dispatch-archive');
-    expect(overview).toMatch(/data-inventory-legacy-registration-dispatch.*No live stock changed/);
-    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-ship-print-recovery-dispatch/);
+    expect(overview).toMatch(/data-email-deleted-logo-dispatch.*No external mail was sent/);
+    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-inventory-legacy-registration-dispatch/);
+    expect(archive).toMatch(/data-inventory-legacy-registration-dispatch.*No live stock changed/);
     expect(archive).toMatch(/data-ship-print-recovery-dispatch.*No postage was bought/);
     expect(archive).toMatch(/data-inventory-preview-expiry-dispatch.*No production stock moved/);
     expect(archive).toMatch(/data-catalog-settings-retry-dispatch.*No live settings changed/);
