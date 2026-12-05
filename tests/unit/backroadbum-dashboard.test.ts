@@ -17,8 +17,10 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('links the latest staging report and archives the previous dispatch', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const [current, archive] = report.split('<details class="dashboard-dispatch-archive" data-dispatch-archive>');
-    expect(current).toContain('data-accounts-bodyless-signout-dispatch');
-    expect(current).toContain('href="/dashboard/history#accounts-bodyless-signout"');
+    expect(current).toContain('data-emdash-17-admin-dispatch');
+    expect(current).toContain('href="/dashboard/history#emdash-17-admin"');
+    expect(current).not.toContain('data-accounts-bodyless-signout-dispatch');
+    expect(archive).toContain('data-accounts-bodyless-signout-dispatch');
     expect(current).not.toContain('data-product-sitemap-visibility-dispatch');
     expect(archive).toContain('data-product-sitemap-visibility-dispatch');
     expect(current).not.toContain('data-ship-reprint-refusal-dispatch');
@@ -192,6 +194,8 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('records recent local journeys without implying a signed upgrade or a live write', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const cases = [
+      ['emdash-17-admin', /clips actions.*30-day cutoff still was not shown.*separates the released behavior from a newer source fix.*No live upgrade/],
+      ['coupon-list-budget', /pull\/49.*fewer rows per page.*all 26 coupons remained reachable after restart.*No live coupon changed/],
       ['accounts-bodyless-signout', /HTTP 400.*keeps the session revoked after restart.*not a signed install/],
       ['catalog-photo-retry', /stand-ins.*unchanged feed.*hosted catalog did not change/],
       ['agent-feed-fulfillment', /without inventing variants.*No live feed or checkout changed/],
@@ -236,6 +240,7 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const bugs = readFileSync('public/dashboard/emdash-bugs.txt', 'utf8');
     expect(bugs).toMatch(/## 28\. Plugin-page error toast overlays the Admin toolbar[\s\S]*The serving Admin was not tested[\s\S]*390px and 1440px in Light and Dark/);
     expect(bugs.split('## 29.')[1]).toMatch(/stock EmDash Admin 1\.2\.0 Classic.*The serving Admin was not tested[\s\S]*no alert\/status role or live region[\s\S]*No screen reader was tested/);
+    expect(bugs.split('## 30.')[1]).toMatch(/Admin 1\.6\.0 and 1\.7\.0.*390px.*500px[\s\S]*source at dc2600a5e.*not tested in this walk or assumed to be released/);
     expect(bugs.split('## 11.')[0]).toMatch(/disconnected Payments Admin.*34px.*separate connected Classic replay.*36px.*not a hosted tenant/);
     expect(bugs.split('## 16.')[0]).toMatch(/Payments Not ready to sell.*3\.89:1 in Light.*Dark passed.*unchanged shared warning/);
     expect(bugs.split('## 11.')[0]).toMatch(/native Reviews Admin.*34×34px.*26×26px.*unchanged by the reply-form proposal/);
@@ -267,6 +272,7 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(row).toMatch(boundary);
   });
   it.each([
+    ['coupon-list-budget', 'coupons/pull/49', /all 26 coupons remained reachable after restart.*same paid and held counts/, /Product CI passed; not installed here/],
     ['accounts-bodyless-signout', 'accounts/pull/11', /HTTP 400.*keeps the session revoked after restart/, /CI passed; not installed here/],
     ['catalog-photo-retry', 'dinkuskit/pull/190', /stand-ins.*unchanged feed.*without repeating.*hosted catalog did not change/, /CI passed; no hosted rollout/],
     ['agent-feed-fulfillment', 'template-store/pull/313', /without inventing variants.*fulfillment on their options.*No live feed/, /CI passed; not deployed/],
@@ -557,8 +563,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     const [overview, archive] = report.split('data-dispatch-archive');
-    expect(overview).toMatch(/data-accounts-bodyless-signout-dispatch.*No live shopper session or plugin changed/);
-    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-product-sitemap-visibility-dispatch/);
+    expect(overview).toMatch(/data-emdash-17-admin-dispatch.*Catalog message stays readable and retry works.*did not upgrade the serving store/);
+    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-accounts-bodyless-signout-dispatch/);
+    expect(archive).toMatch(/data-accounts-bodyless-signout-dispatch.*No live shopper session or plugin changed/);
     expect(archive).toMatch(/data-product-sitemap-visibility-dispatch.*No live sitemap changed/);
     expect(archive).toMatch(/data-ship-reprint-refusal-dispatch.*No postage was bought/);
     expect(archive).toMatch(/data-email-deleted-logo-dispatch.*No external mail was sent/);

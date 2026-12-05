@@ -186,15 +186,21 @@ Updated December 3, 2026. No EmDash upstream issue, PR or comment has been opene
 - Reproduce: open Reviews settings. The response includes help under Ask buyers for a review by email: after re-enabling, orders more than 30 days past due are not asked. The help was not visible at 390px or 1440px in Light or Dark; the switch had no aria-describedby. The label, keyboard operation and saving still worked.
 - Cause: the toggle element declares a description but its renderer passes only label, state and callback to the switch. The corresponding EmDash 1.7.0 source was unchanged; that version was not browser-tested.
 - Workaround: see the 30-day rule at https://github.com/dinkuskit/reviews before re-enabling requests. Plugin authors can use a separate visible context block for essential help. No plugin patch, host patch, live settings change or EmDash contact.
+- December 5 retest: published EmDash Admin 1.7.0 (f01edae9d) and a local build of Reviews still omit the cutoff from view and from the switch’s accessible description. Keyboard Save off, then on, persisted across reloads. Approval, delays and reminders remained unchanged. No mail was sent.
 
 ## 28. Plugin-page error toast overlays the Admin toolbar
 - Versions: stock EmDash Admin 1.6.0 Classic in a disposable local Workerd store with a source-built Commerce plugin. The serving Admin was not tested.
 - Reproduce: submit a Catalog settings change when storage refuses the write. The translucent error toast appears over the top-right toolbar, whose controls show through the message. Observed at 390px and 1440px in Light and Dark. The form’s inline reason remained readable, and an ordinary retry succeeded; keyboard or pointer obstruction was not measured.
 - Placement: the plugin-page renderer fixes the toast to the upper-right with a translucent error background. The locally reviewed EmDash source still uses those styles; that build was not browser-tested. Use the inline message to recover. No host patch or EmDash contact.
+- December 5 retest: published Admin 1.7.0 still paints the toast over View Site, theme and account controls, just as 1.6.0 does with the same local Commerce build. The inline reason stays readable, both choices survive the refusal, and an ordinary retry saves them. No live settings changed.
 
 ## 29. Block Kit warning after submit has no announcement or field link
 - Versions: stock EmDash Admin 1.2.0 Classic in a disposable local Inventory proof store. The serving Admin was not tested.
 - Reproduce: register a valid SKU with a name containing only spaces. The visible warning has no alert/status role or live region; the display-name input is not marked invalid or linked to the reason. The submit button keeps focus, and Shift+Tab returns to the field. Observed at 390px and 1440px in Light and Dark. No screen reader was tested.
 - The merchant can still correct the field and retry; the invalid request makes no Inventory write. This is separate from the toolbar toast overlap. No host change or EmDash contact.
+
+## 30. Installed plugin card actions extend off the phone screen
+- Published EmDash Admin 1.6.0 and 1.7.0 (f01edae9d), Classic, with the same local Commerce build. Open Admin → Plugins at 390px. The main panel scrolls to 500px even though the document itself is 390px wide. Plugin pages is clipped; Disable plugin and Expand details start offscreen in Light and Dark. All four controls fit at 1440px.
+- Use a desktop-width window to see the whole card. EmDash has a card-wrapping fix in source at dc2600a5e, after the 1.7.0 tag. It was not tested in this walk or assumed to be released. No live install, host patch or EmDash contact.
 
 Owner Steer1 prioritizes the hosted DinkusKit customer flow. This ledger does not justify further local service replicas, publication to EmDash or a speculative framework backlog.
