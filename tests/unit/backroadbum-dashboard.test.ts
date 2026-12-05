@@ -17,8 +17,10 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('links the latest staging report and archives the previous dispatch', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const [current, archive] = report.split('<details class="dashboard-dispatch-archive" data-dispatch-archive>');
-    expect(current).toContain('data-product-sitemap-visibility-dispatch');
-    expect(current).toContain('href="/dashboard/history#product-sitemap-visibility"');
+    expect(current).toContain('data-accounts-bodyless-signout-dispatch');
+    expect(current).toContain('href="/dashboard/history#accounts-bodyless-signout"');
+    expect(current).not.toContain('data-product-sitemap-visibility-dispatch');
+    expect(archive).toContain('data-product-sitemap-visibility-dispatch');
     expect(current).not.toContain('data-ship-reprint-refusal-dispatch');
     expect(archive).toContain('data-ship-reprint-refusal-dispatch');
     expect(current).not.toContain('data-email-deleted-logo-dispatch');
@@ -190,6 +192,13 @@ describe('Backroad Bum dashboard route boundaries', () => {
   it('records recent local journeys without implying a signed upgrade or a live write', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const cases = [
+      ['accounts-bodyless-signout', /HTTP 400.*keeps the session revoked after restart.*not a signed install/],
+      ['catalog-photo-retry', /stand-ins.*unchanged feed.*hosted catalog did not change/],
+      ['agent-feed-fulfillment', /without inventing variants.*No live feed or checkout changed/],
+      ['docs-upgrade-check', /passed all 20 checks locally.*GitHub site check is still red.*cause is unconfirmed/],
+      ['docs-drawer-focus', /Escape.*nothing was published to the docs site/],
+      ['inventory-closed-receipt', /saved ID without another service request or stock change/],
+      ['courier-empty-page', /reports a stall.*delivered the pending update once.*No live timer/],
       ['product-sitemap-visibility', /404.*503.*explicit No index choice worked.*issues\/312.*no starter default or live sitemap changed/],
       ['product-verifier-canonical', /21 reviews.*pull\/311.*same 99 URLs.*does not change which products the sitemap lists/],
       ['review-reply-refusal', /reason was above the visible area.*pull\/29.*corrected reply survived reload.*not installed here/],
@@ -256,6 +265,24 @@ describe('Backroad Bum dashboard route boundaries', () => {
     expect(row).toContain(`/reviews/issues/${issue}`);
     expect(row).toContain(`Closed by <a href="https://github.com/dinkuskit/reviews/pull/${pr}">merged PR #${pr}`);
     expect(row).toMatch(boundary);
+  });
+  it.each([
+    ['accounts-bodyless-signout', 'accounts/pull/11', /HTTP 400.*keeps the session revoked after restart/, /CI passed; not installed here/],
+    ['catalog-photo-retry', 'dinkuskit/pull/190', /stand-ins.*unchanged feed.*without repeating.*hosted catalog did not change/, /CI passed; no hosted rollout/],
+    ['agent-feed-fulfillment', 'template-store/pull/313', /without inventing variants.*fulfillment on their options.*No live feed/, /CI passed; not deployed/],
+    ['docs-drawer-focus', 'dinkuskit/pull/189', /dropped keyboard focus.*Escape.*nothing was published/, /passed locally.*site check is still red/],
+    ['inventory-closed-receipt', 'inventory/pull/91', /saved ID without another service request or stock change/, /Docs only; CI passed/],
+    ['courier-empty-page', 'courier/pull/10', /reports a stall.*delivered the pending update once.*No live timer/, /Both local test lanes passed; GitHub asks for action before jobs can run/],
+  ] as const)('pairs %s with the right report and release boundary', (slug, pr, evidence, state) => {
+    const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
+    const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
+    const entry = report.match(new RegExp(`<article[^>]+id="${slug}" data-${slug}-history>[^\\n]+`))?.[0];
+    const row = reviews.match(new RegExp(`<tr data-${slug}-ledger>[^\\n]+`))?.[0];
+    expect(entry).toContain(`https://github.com/dinkuskit/${pr}`);
+    expect(entry).toMatch(evidence);
+    expect(row).toContain(`https://github.com/dinkuskit/${pr}`);
+    expect(row).toContain(`/dashboard/history#${slug}`);
+    expect(row).toMatch(state);
   });
   it('dates the reliability snapshot and does not infer a clean streak from a success total', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
@@ -530,8 +557,9 @@ describe('Backroad Bum dashboard route boundaries', () => {
     const report = readFileSync('src/features/experiment-report/DashboardReport.astro', 'utf8');
     const reviews = readFileSync('src/features/experiment-report/DashboardReviews.astro', 'utf8');
     const [overview, archive] = report.split('data-dispatch-archive');
-    expect(overview).toMatch(/data-product-sitemap-visibility-dispatch.*No live sitemap changed/);
-    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-ship-reprint-refusal-dispatch/);
+    expect(overview).toMatch(/data-accounts-bodyless-signout-dispatch.*No live shopper session or plugin changed/);
+    expect(archive.trimStart()).toMatch(/^>\s*<summary>Earlier dispatches<\/summary>\s*<article[^>]+data-product-sitemap-visibility-dispatch/);
+    expect(archive).toMatch(/data-product-sitemap-visibility-dispatch.*No live sitemap changed/);
     expect(archive).toMatch(/data-ship-reprint-refusal-dispatch.*No postage was bought/);
     expect(archive).toMatch(/data-email-deleted-logo-dispatch.*No external mail was sent/);
     expect(archive).toMatch(/data-inventory-legacy-registration-dispatch.*No live stock changed/);
